@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Reviews Moderation – Admin | TripMate{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="mb-4">
+    <span class="badge-tm badge-tm-amber mb-1">Moderation</span>
+    <h2 class="fw-bold mb-0">Customer Reviews & Feedback</h2>
+  </div>
+  <div class="table-responsive">
+    <table class="table-tm">
+      <thead><tr><th>Traveler</th><th>Rating</th><th>Comment</th><th>Verified</th><th>Date</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for r in reviews %}
+          <tr>
+            <td class="fw-semibold">{{ r.traveler.name }}</td>
+            <td>{{ r.rating }} / 5</td>
+            <td class="small">{{ r.comment }}</td>
+            <td><span class="badge-tm {% if r.is_verified %}badge-tm-success{% else %}badge-tm-amber{% endif %}">{{ 'Verified' if r.is_verified else 'Unverified' }}</span></td>
+            <td>{{ r.created_at|date_format }}</td>
+            <td>
+              <form action="{{ url_for('admin.delete_review', review_id=r.id) }}" method="POST">
+                <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
