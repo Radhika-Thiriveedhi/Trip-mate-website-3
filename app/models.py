@@ -235,6 +235,10 @@ class Trip(db.Model):
         completed = self.itineraries.filter_by(is_completed=True).count()
         return int((completed / total) * 100)
 
+    @property
+    def is_upcoming(self):
+        return self.start_date >= date.today() if self.start_date else False
+
     def __repr__(self):
         return f'<Trip {self.title}>'
 
