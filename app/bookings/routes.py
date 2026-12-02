@@ -1,4 +1,5 @@
-from flask import Blueprint, render_template, redirect, url_for, flash, request
+from flask import Blueprint, render_template, redirect, url_for, flash, request, send_file
+from app.services.report_service import ReportService
 from flask_login import login_required, current_user
 from app.models import Booking
 from app.services.booking_service import BookingService
@@ -58,3 +59,19 @@ def cancel(booking_id):
         flash('Booking has been cancelled. Your refund has been initiated.', 'info')
 
     return redirect(url_for('bookings.details', booking_id=booking_id))
+
+
+@bookings_bp.route('/<int:booking_id>/pdf')
+@login_required
+def download_pdf(booking_id):
+    booking = db.get_or_404(Booking, booking_id)
+    if current_user.role == 'traveler' and booking.traveler_id != current_user.id:
+        flash('Access denied.', 'danger')
+        return redirect(url_for('bookings.list_bookings'))
+    pdf_buf = ReportService.generate_booking_voucher_pdf(booking)
+    return send_file(
+        pdf_buf,
+        mimetype='application/pdf',
+        as_attachment=True,
+        download_name=f"{booking.booking_reference}_voucher.pdf"
+    )

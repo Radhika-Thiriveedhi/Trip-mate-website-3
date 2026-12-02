@@ -9,9 +9,14 @@
       <span class="badge-tm badge-tm-sage mb-1">Expense Roster</span>
       <h2 class="fw-bold mb-0">{{ trip.title }} Expenses</h2>
     </div>
-    <a href="{{ url_for('budget.add_expense', trip_id=trip.id) }}" class="btn btn-tm-primary btn-tm-sm">
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('budget.download_expense_pdf', trip_id=trip.id) }}" class="btn btn-tm-outline btn-tm-sm">
+        <i class="bi bi-file-earmark-pdf me-1"></i> Export PDF
+      </a>
+      <a href="{{ url_for('budget.add_expense', trip_id=trip.id) }}" class="btn btn-tm-primary btn-tm-sm">
       <i class="bi bi-plus-lg me-1"></i> Log Expense
-    </a>
+      </a>
+    </div>
   </div>
 
   <div class="card-tm p-4 mb-4">
