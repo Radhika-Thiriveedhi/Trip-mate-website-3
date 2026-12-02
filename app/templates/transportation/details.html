@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ option.provider_name }} – Transit Details | TripMate{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="{{ url_for('transportation.list_options') }}">Transport</a></li>
+      <li class="breadcrumb-item active">{{ option.source }} to {{ option.destination }}</li>
+    </ol>
+  </nav>
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card-tm p-4 p-md-5">
+        <span class="badge-tm badge-tm-terracotta mb-2">{{ option.type }}</span>
+        <h2 class="fw-bold mb-1">{{ option.source }} <i class="bi bi-arrow-right mx-2 text-muted"></i> {{ option.destination }}</h2>
+        <p class="text-muted mb-4">Operated by <strong>{{ option.provider_name }}</strong></p>
+        <div class="row g-3 p-3 bg-light rounded-3 border mb-4">
+          <div class="col-md-4"><small class="text-muted d-block">Schedule</small><strong>{{ option.schedule }}</strong></div>
+          <div class="col-md-4"><small class="text-muted d-block">Est. Duration</small><strong>{{ option.duration_estimate }}</strong></div>
+          <div class="col-md-4"><small class="text-muted d-block">Vehicle / Service ID</small><strong>{{ option.vehicle_number or 'Standard Fleet' }}</strong></div>
+        </div>
+        <p class="text-muted small mb-0">{{ option.description or 'Comfortable, punctual intercity transit with verified operator support.' }}</p>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="checkout-summary-box">
+        <div class="d-flex justify-content-between align-items-baseline mb-3">
+          <span class="text-muted small">Fare per passenger</span>
+          <span class="fs-3 fw-bold" style="color: var(--tm-primary);">{{ option.price|currency }}</span>
+        </div>
+        <div class="small text-muted mb-3"><i class="bi bi-people me-1"></i> {{ option.remaining_seats }} of {{ option.capacity }} seats available</div>
+        {% if option.remaining_seats > 0 %}
+          <a href="{{ url_for('transportation.booking', transport_id=option.id) }}" class="btn btn-tm-primary w-100 py-2">Book Seats Now</a>
+        {% else %}
+          <button class="btn btn-secondary w-100 py-2 disabled">Sold Out</button>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
