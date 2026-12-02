@@ -68,3 +68,15 @@ def toggle_favorite(dest_id):
         flash(f'Added {destination.name} to your wishlist!', 'success')
     db.session.commit()
     return redirect(request.referrer or url_for('destinations.details', dest_id=dest_id))
+
+
+@destinations_bp.route('/category/<string:category_name>')
+def by_category(category_name):
+    destinations = Destination.query.filter(Destination.category.ilike(category_name)).all()
+    categories = ['All', 'Beach', 'Mountain', 'Heritage', 'Nature', 'City', 'Hill Station']
+    return render_template(
+        'destinations/category.html',
+        destinations=destinations,
+        category_name=category_name,
+        categories=categories
+    )
