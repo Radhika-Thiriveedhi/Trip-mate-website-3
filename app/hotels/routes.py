@@ -186,3 +186,39 @@ def reservations():
     room_ids = [r.id for r in RoomType.query.filter(RoomType.hotel_id.in_(hotel_ids)).all()] if hotel_ids else []
     reservations_list = HotelReservation.query.filter(HotelReservation.room_type_id.in_(room_ids)).order_by(HotelReservation.created_at.desc()).all() if room_ids else []
     return render_template('hotels/reservations.html', reservations=reservations_list)
+
+
+@hotels_bp.route('/customers')
+@login_required
+@hotel_required
+def customers():
+    partner_hotels = Hotel.query.filter_by(partner_id=current_user.id).all()
+    hotel_ids = [h.id for h in partner_hotels]
+    room_ids = [r.id for r in RoomType.query.filter(RoomType.hotel_id.in_(hotel_ids)).all()] if hotel_ids else []
+    reservations_list = HotelReservation.query.filter(HotelReservation.room_type_id.in_(room_ids)).all() if room_ids else []
+    guests = {r.traveler_id: r.traveler for r in reservations_list}.values()
+    return render_template('hotels/customers.html', guests=list(guests))
+
+
+@hotels_bp.route('/reports')
+@login_required
+@hotel_required
+def reports():
+    metrics = ReportService.get_hotel_metrics(current_user.id)
+    return render_template('hotels/reports.html', metrics=metrics)
+
+
+@hotels_bp.route('/settings', methods=['GET', 'POST'])
+@login_required
+@hotel_required
+def settings():
+    if request.method == 'POST':
+        company = request.form.get('company_name', '').strip()
+        phone = request.form.get('phone', '').strip()
+        if company:
+            current_user.company_name = company
+        current_user.phone = phone
+        db.session.commit()
+        flash('Hotel partner settings updated!', 'success')
+        return redirect(url_for('hotels.settings'))
+    return render_template('hotels/settings.html')
