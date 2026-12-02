@@ -38,7 +38,7 @@ class ItineraryService:
     @staticmethod
     def add_activity(trip_id, day_number, activity, location=None, start_time="09:00 AM", notes=None):
         """Adds a day-wise activity to an itinerary."""
-        trip = Trip.query.get(trip_id)
+        trip = db.session.get(Trip, trip_id)
         if not trip:
             return None, "Trip not found."
 
@@ -63,7 +63,7 @@ class ItineraryService:
     @staticmethod
     def toggle_activity(item_id, traveler_id):
         """Toggles itinerary completion status."""
-        item = Itinerary.query.get(item_id)
+        item = db.session.get(Itinerary, item_id)
         if not item or item.trip.traveler_id != traveler_id:
             return False, "Unauthorized or item not found."
 
