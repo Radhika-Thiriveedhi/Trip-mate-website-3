@@ -327,6 +327,7 @@ class Payment(db.Model):
 
 
 class Hotel(db.Model):
+    """Partner-managed accommodation property."""
     __tablename__ = 'hotels'
 
     id = db.Column(db.Integer, primary_key=True)
@@ -354,11 +355,16 @@ class Hotel(db.Model):
         rooms = self.rooms.all()
         return min((r.price_per_night for r in rooms), default=2500.0)
 
+    @property
+    def amenity_list(self):
+        return [a.strip() for a in (self.amenities or "").split(",") if a.strip()]
+
     def __repr__(self):
         return f'<Hotel {self.name}, {self.city}>'
 
 
 class RoomType(db.Model):
+    """Room category and inventory count within a hotel."""
     __tablename__ = 'room_types'
 
     id = db.Column(db.Integer, primary_key=True)
@@ -380,6 +386,7 @@ class RoomType(db.Model):
 
 
 class HotelReservation(db.Model):
+    """Date-bounded hotel stay reservation."""
     __tablename__ = 'hotel_reservations'
 
     id = db.Column(db.Integer, primary_key=True)
