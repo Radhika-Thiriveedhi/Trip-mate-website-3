@@ -1,0 +1,111 @@
+from datetime import datetime
+from flask import Blueprint, render_template, request, redirect, url_for, flash
+from flask_login import login_required, current_user
+from app.extensions import db
+from app.models import TravelPackage, Destination, Review
+from app.services.booking_service import BookingService
+
+packages_bp = Blueprint('packages', __name__, url_prefix='/packages')
+
+
+@packages_bp.route('/')
+def list_packages():
+    search = request.args.get('q', '').strip()
+    dest_id = request.args.get('destination')
+    max_price = request.args.get('max_price')
+
+    query = TravelPackage.query.filter_by(is_active=True)
+
+    if dest_id and dest_id.isdigit():
+        query = query.filter_by(destination_id=int(dest_id))
+
+    if search:
+        query = query.filter(
+            (TravelPackage.title.ilike(f'%{search}%')) |
+            (TravelPackage.description.ilike(f'%{search}%'))
+        )
+
+    if max_price and max_price.isdigit():
+        query = query.filter(TravelPackage.price <= float(max_price))
+
+    packages = query.all()
+    destinations = Destination.query.all()
+
+    return render_template(
+        'packages/list.html',
+        packages=packages,
+        destinations=destinations,
+        selected_destination=int(dest_id) if dest_id and dest_id.isdigit() else None,
+        search_query=search,
+        max_price=max_price
+    )
+
+
+@packages_bp.route('/<int:package_id>')
+def details(package_id):
+    package = TravelPackage.query.get_or_404(package_id)
+    reviews = package.reviews.order_by(Review.created_at.desc()).all()
+    inclusions = package.inclusions.filter_by(type='inclusion').all()
+    exclusions = package.inclusions.filter_by(type='exclusion').all()
+
+    return render_template(
+        'packages/details.html',
+        package=package,
+        reviews=reviews,
+        inclusions=inclusions,
+        exclusions=exclusions
+    )
+
+
+@packages_bp.route('/<int:package_id>/book', methods=['GET', 'POST'])
+@login_required
+def booking_form(package_id):
+    package = TravelPackage.query.get_or_404(package_id)
+
+    if not package.is_available:
+        flash('This travel package is currently sold out or inactive.', 'warning')
+        return redirect(url_for('packages.details', package_id=package_id))
+
+    if request.method == 'POST':
+        travel_date_str = request.form.get('travel_date')
+        travelers_count = int(request.form.get('travelers_count', 1))
+        payment_method = request.form.get('payment_method', 'Card')
+        special_requests = request.form.get('special_requests', '').strip()
+
+        try:
+            travel_date = datetime.strptime(travel_date_str, '%Y-%m-%d').date()
+        except (ValueError, TypeError):
+            flash('Please select a valid future travel date.', 'danger')
+            return render_template('packages/booking_form.html', package=package)
+
+        # Collect traveler names and ages
+        travelers_data = []
+        for i in range(travelers_count):
+            name = request.form.get(f'traveler_name_{i}', '').strip() or f"Traveler {i+1}"
+            age = request.form.get(f'traveler_age_{i}', 25)
+            gender = request.form.get(f'traveler_gender_{i}', 'Not Specified')
+            phone = request.form.get(f'traveler_phone_{i}', '')
+            travelers_data.append({
+                'name': name,
+                'age': age,
+                'gender': gender,
+                'phone': phone
+            })
+
+        booking, err = BookingService.create_package_booking(
+            traveler_id=current_user.id,
+            package_id=package.id,
+            travel_date=travel_date,
+            travelers_data=travelers_data,
+            payment_method=payment_method,
+            special_requests=special_requests
+        )
+
+        if err:
+            flash(err, 'danger')
+            return render_template('packages/booking_form.html', package=package)
+
+        flash('Your holiday package has been booked and confirmed successfully!', 'success')
+        return redirect(url_for('bookings.confirmation', booking_id=booking.id))
+
+    return render_template('packages/booking_form.html', package=package)

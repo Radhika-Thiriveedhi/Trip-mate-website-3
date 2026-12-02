@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}My Bookings – TripMate{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <span class="badge-tm badge-tm-terracotta mb-1">Reservation Center</span>
+      <h2 class="fw-bold mb-0">Package Bookings & Vouchers</h2>
+    </div>
+    <a href="{{ url_for('packages.list_packages') }}" class="btn btn-tm-primary btn-tm-sm">
+      <i class="bi bi-plus-lg me-1"></i> Book New Package
+    </a>
+  </div>
+
+  {% if bookings %}
+    <div class="table-responsive">
+      <table class="table-tm">
+        <thead>
+          <tr>
+            <th>Reference</th>
+            <th>Package</th>
+            <th>Travel Date</th>
+            <th>Travelers</th>
+            <th>Total Amount</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in bookings %}
+            <tr>
+              <td>
+                <span class="fw-bold font-monospace" style="color: var(--tm-primary);">{{ b.booking_reference }}</span>
+                <small class="d-block text-muted">{{ b.booking_date|date_format }}</small>
+              </td>
+              <td>
+                <span class="fw-semibold text-dark">{{ b.package.title }}</span>
+                <small class="d-block text-muted">{{ b.package.destination.name }}</small>
+              </td>
+              <td>
+                <span class="fw-medium">{{ b.travel_date|date_format }}</span>
+              </td>
+              <td>
+                <span class="badge bg-light text-dark border">{{ b.travelers_count }} guest{{ 's' if b.travelers_count > 1 else '' }}</span>
+              </td>
+              <td>
+                <span class="fw-bold">{{ b.total_amount|currency }}</span>
+              </td>
+              <td>
+                {% if b.status == 'Confirmed' %}
+                  <span class="badge-tm badge-tm-success"><i class="bi bi-check-circle me-1"></i> Confirmed</span>
+                {% elif b.status == 'Cancelled' %}
+                  <span class="badge-tm badge-tm-danger"><i class="bi bi-x-circle me-1"></i> Cancelled</span>
+                {% elif b.status == 'Pending' %}
+                  <span class="badge-tm badge-tm-amber"><i class="bi bi-clock me-1"></i> Pending</span>
+                {% else %}
+                  <span class="badge-tm badge-tm-sage">{{ b.status }}</span>
+                {% endif %}
+              </td>
+              <td>
+                <a href="{{ url_for('bookings.details', booking_id=b.id) }}" class="btn btn-tm-outline btn-tm-sm">
+                  View Voucher
+                </a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="card-tm p-5 text-center">
+      <i class="bi bi-ticket-perforated text-muted display-4"></i>
+      <h5 class="fw-bold mt-3">No bookings placed yet</h5>
+      <p class="text-muted small">Ready to explore? Discover hand-crafted holiday packages across India.</p>
+      <a href="{{ url_for('packages.list_packages') }}" class="btn btn-tm-primary btn-tm-sm mx-auto">Explore Packages</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

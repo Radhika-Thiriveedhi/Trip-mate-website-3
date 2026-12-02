@@ -1,0 +1,70 @@
+from flask import Blueprint, render_template, request, redirect, url_for, flash
+from flask_login import login_required, current_user
+from app.extensions import db
+from app.models import Destination, DestinationPlace, Favorite, Review
+
+destinations_bp = Blueprint('destinations', __name__, url_prefix='/destinations')
+
+
+@destinations_bp.route('/')
+def list_destinations():
+    category = request.args.get('category')
+    search = request.args.get('q', '').strip()
+
+    query = Destination.query
+    if category and category != 'All':
+        query = query.filter_by(category=category)
+    if search:
+        query = query.filter(
+            (Destination.name.ilike(f'%{search}%')) |
+            (Destination.state.ilike(f'%{search}%')) |
+            (Destination.description.ilike(f'%{search}%'))
+        )
+
+    destinations = query.all()
+    categories = ['All', 'Beach', 'Mountain', 'Heritage', 'Nature', 'City', 'Hill Station']
+
+    return render_template(
+        'destinations/list.html',
+        destinations=destinations,
+        categories=categories,
+        selected_category=category or 'All',
+        search_query=search
+    )
+
+
+@destinations_bp.route('/<int:dest_id>')
+def details(dest_id):
+    destination = Destination.query.get_or_404(dest_id)
+    packages = destination.packages.filter_by(is_active=True).all()
+    places = destination.places.all()
+    reviews = destination.reviews.order_by(Review.created_at.desc()).all()
+    
+    is_favorited = False
+    if current_user.is_authenticated:
+        is_favorited = Favorite.query.filter_by(traveler_id=current_user.id, destination_id=destination.id).first() is not None
+
+    return render_template(
+        'destinations/details.html',
+        destination=destination,
+        packages=packages,
+        places=places,
+        reviews=reviews,
+        is_favorited=is_favorited
+    )
+
+
+@destinations_bp.route('/<int:dest_id>/favorite', methods=['POST'])
+@login_required
+def toggle_favorite(dest_id):
+    destination = Destination.query.get_or_404(dest_id)
+    fav = Favorite.query.filter_by(traveler_id=current_user.id, destination_id=destination.id).first()
+    if fav:
+        db.session.delete(fav)
+        flash(f'Removed {destination.name} from saved destinations.', 'info')
+    else:
+        new_fav = Favorite(traveler_id=current_user.id, destination_id=destination.id)
+        db.session.add(new_fav)
+        flash(f'Added {destination.name} to your wishlist!', 'success')
+    db.session.commit()
+    return redirect(request.referrer or url_for('destinations.details', dest_id=dest_id))

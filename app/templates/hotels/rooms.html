@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}{% if is_public_view %}{{ hotel.name }} – Rooms & Suites{% else %}Manage Room Categories{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  {% if is_public_view %}
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a href="{{ url_for('hotels.list_hotels') }}">Hotels</a></li>
+        <li class="breadcrumb-item active">{{ hotel.name }}</li>
+      </ol>
+    </nav>
+
+    <!-- Hotel Details Header -->
+    <div class="card-tm p-4 mb-5">
+      <div class="row g-4 align-items-center">
+        <div class="col-md-5">
+          <img src="{{ hotel.image or 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800' }}" alt="{{ hotel.name }}" class="rounded-3 w-100" style="height: 240px; object-fit: cover;">
+        </div>
+        <div class="col-md-7">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <h2 class="fw-bold mb-0">{{ hotel.name }}</h2>
+            <span class="badge-tm badge-tm-amber"><i class="bi bi-star-fill text-warning"></i> {{ hotel.rating }}</span>
+          </div>
+          <p class="text-muted small mb-3"><i class="bi bi-geo-alt text-danger me-1"></i> {{ hotel.address }}, {{ hotel.city }}, {{ hotel.state }}</p>
+          <p class="text-muted small mb-3">{{ hotel.description }}</p>
+          <div class="small text-muted"><i class="bi bi-check2-circle text-success me-1"></i> Amenities: {{ hotel.amenities }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Available Room Types -->
+    <h4 class="fw-bold mb-4">Available Rooms & Suites</h4>
+    <div class="row g-4">
+      {% for room in rooms %}
+        <div class="col-md-6 col-lg-4">
+          <div class="card-tm h-100 p-4 d-flex flex-column justify-content-between">
+            <div>
+              <img src="{{ room.image or 'https://images.unsplash.com/photo-1590490360182-c33d57733427?w=600' }}" alt="{{ room.room_name }}" class="rounded-3 w-100 mb-3" style="height: 180px; object-fit: cover;">
+              <h5 class="fw-bold mb-1">{{ room.room_name }}</h5>
+              <div class="small text-muted mb-2"><i class="bi bi-people me-1"></i> Up to {{ room.capacity }} guests per room</div>
+              <p class="text-muted small mb-3">{{ room.amenities }}</p>
+            </div>
+
+            <div class="border-top pt-3 d-flex justify-content-between align-items-center">
+              <div>
+                <span class="fs-4 fw-bold" style="color: var(--tm-primary);">{{ room.price_per_night|currency }}</span>
+                <small class="text-muted">/night</small>
+              </div>
+              <a href="{{ url_for('hotels.book_room', room_id=room.id) }}" class="btn btn-tm-primary btn-tm-sm">
+                Reserve Room
+              </a>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+  {% else %}
+    <!-- Hotelier Manage Rooms -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <span class="badge-tm badge-tm-sage mb-1">Inventory</span>
+        <h2 class="fw-bold mb-0">Manage Room Categories</h2>
+      </div>
+      <button class="btn btn-tm-primary btn-tm-sm" data-bs-toggle="collapse" data-bs-target="#createRoomCollapse">
+        <i class="bi bi-plus-lg me-1"></i> Create Room Category
+      </button>
+    </div>
+
+    <!-- Collapse form to add room -->
+    <div class="collapse mb-4" id="createRoomCollapse">
+      <div class="card-tm p-4">
+        <h5 class="fw-bold mb-3">Add Room Category</h5>
+        <form action="{{ url_for('hotels.create_room') }}" method="POST">
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Select Hotel</label>
+              <select name="hotel_id" class="form-select" required>
+                {% for h in hotels %}
+                  <option value="{{ h.id }}">{{ h.name }} ({{ h.city }})</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Room Name</label>
+              <input type="text" name="room_name" class="form-control" placeholder="e.g. Deluxe Sea-Facing Suite" required>
+            </div>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Nightly Price (₹)</label>
+              <input type="number" name="price_per_night" class="form-control" value="3500" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Guest Capacity</label>
+              <input type="number" name="capacity" class="form-control" value="2" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Total Inventory</label>
+              <input type="number" name="total_rooms" class="form-control" value="10" required>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-tm-primary py-2">Create Room</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table-tm">
+        <thead>
+          <tr>
+            <th>Hotel</th>
+            <th>Room Category</th>
+            <th>Nightly Rate</th>
+            <th>Capacity</th>
+            <th>Total Rooms</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in rooms %}
+            <tr>
+              <td class="fw-semibold">{{ r.hotel.name }}</td>
+              <td>{{ r.room_name }}</td>
+              <td><strong>{{ r.price_per_night|currency }}</strong></td>
+              <td>{{ r.capacity }} Guests</td>
+              <td>{{ r.total_rooms }} Rooms</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

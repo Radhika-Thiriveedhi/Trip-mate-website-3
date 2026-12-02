@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}Travel Budget Dashboard – TripMate{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <span class="badge-tm badge-tm-amber mb-1">Financial Planning</span>
+      <h2 class="fw-bold mb-0">Trip Budget & Expenses</h2>
+    </div>
+    {% if selected_trip %}
+      <a href="{{ url_for('budget.add_expense', trip_id=selected_trip.id) }}" class="btn btn-tm-primary btn-tm-sm">
+        <i class="bi bi-plus-lg me-1"></i> Add Expense
+      </a>
+    {% endif %}
+  </div>
+
+  <!-- Trip Selector Tabs if multiple trips -->
+  {% if trips %}
+    <div class="d-flex flex-wrap gap-2 mb-4">
+      {% for t in trips %}
+        <a href="{{ url_for('budget.dashboard', trip_id=t.id) }}" class="btn btn-sm {% if selected_trip and selected_trip.id == t.id %}btn-tm-primary{% else %}btn-outline-secondary bg-white border-0{% endif %} rounded-pill px-3 py-1">
+          {{ t.title }}
+        </a>
+      {% endfor %}
+    </div>
+
+    {% if budget_summary %}
+      <!-- Budget KPI Overview -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <div class="stat-card">
+            <div>
+              <div class="stat-label">Estimated Budget</div>
+              <div class="stat-val fs-3">{{ budget_summary.estimated_budget|currency }}</div>
+            </div>
+            <div class="stat-icon-wrap stat-icon-amber"><i class="bi bi-wallet2"></i></div>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="stat-card">
+            <div>
+              <div class="stat-label">Actual Spent</div>
+              <div class="stat-val fs-3 text-danger">{{ budget_summary.total_spent|currency }}</div>
+            </div>
+            <div class="stat-icon-wrap stat-icon-terracotta"><i class="bi bi-receipt"></i></div>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="stat-card">
+            <div>
+              <div class="stat-label">Remaining Balance</div>
+              <div class="stat-val fs-3 text-success">{{ budget_summary.remaining_budget|currency }}</div>
+            </div>
+            <div class="stat-icon-wrap stat-icon-sage"><i class="bi bi-piggy-bank"></i></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Expense Progress Bar -->
+      <div class="card-tm p-4 mb-4">
+        <div class="d-flex justify-content-between mb-2">
+          <strong>Budget Utilization</strong>
+          <span>{{ budget_summary.percent_spent }}% Used</span>
+        </div>
+        <div class="progress" style="height: 12px; border-radius: 8px;">
+          <div class="progress-bar {% if budget_summary.is_over_budget %}bg-danger{% else %}bg-success{% endif %}" style="width: {{ min(budget_summary.percent_spent, 100) }}%;"></div>
+        </div>
+      </div>
+
+      <!-- Category Breakdown Chart & Table -->
+      <div class="row g-4 mb-4">
+        <div class="col-lg-5">
+          <div class="card-tm p-4 h-100">
+            <h5 class="fw-bold mb-3">Expenses by Category</h5>
+            {% if budget_summary.category_breakdown %}
+              <div style="height: 250px;">
+                <canvas id="budgetDoughnutCanvas"></canvas>
+              </div>
+            {% else %}
+              <p class="text-muted small text-center py-5">No expenses logged for this trip yet.</p>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="col-lg-7">
+          <div class="card-tm p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h5 class="fw-bold mb-0">Category Breakdown</h5>
+              <a href="{{ url_for('budget.expenses', trip_id=selected_trip.id) }}" class="small fw-semibold">View All Expenses</a>
+            </div>
+            <div class="table-responsive">
+              <table class="table-tm">
+                <thead>
+                  <tr>
+                    <th>Category</th>
+                    <th>Spent</th>
+                    <th>Share</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for item in budget_summary.category_breakdown %}
+                    <tr>
+                      <td class="fw-semibold">{{ item.category }}</td>
+                      <td><strong>{{ item.amount|currency }}</strong></td>
+                      <td>{{ item.percent }}%</td>
+                    </tr>
+                  {% else %}
+                    <tr>
+                      <td colspan="3" class="text-center text-muted small py-3">No expenses recorded.</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+
+  {% else %}
+    <div class="card-tm p-5 text-center text-muted">
+      <i class="bi bi-wallet2 display-4 mb-3"></i>
+      <h5 class="fw-bold">No trips found to budget</h5>
+      <p class="small">Create an itinerary first to start tracking costs and expenses.</p>
+      <a href="{{ url_for('itinerary.create') }}" class="btn btn-tm-primary btn-tm-sm mx-auto">Plan Trip</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+{% if budget_summary and budget_summary.category_breakdown %}
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const categoryData = {{ budget_summary.category_breakdown|tojson }};
+    initCategoryExpensePie('budgetDoughnutCanvas', categoryData);
+  });
+</script>
+{% endif %}
+{% endblock %}

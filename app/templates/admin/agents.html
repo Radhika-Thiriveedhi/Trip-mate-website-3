@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Travel Agents – Admin | TripMate{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="mb-4">
+    <span class="badge-tm badge-tm-terracotta mb-1">Partners</span>
+    <h2 class="fw-bold mb-0">Registered Travel Agencies</h2>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table-tm">
+      <thead>
+        <tr>
+          <th>Agency / Agent Name</th>
+          <th>Contact Email</th>
+          <th>Phone</th>
+          <th>Active Packages</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in agents %}
+          <tr>
+            <td class="fw-bold">{{ a.company_name or a.name }}</td>
+            <td>{{ a.email }}</td>
+            <td>{{ a.phone or 'Not provided' }}</td>
+            <td>{{ a.packages_created.count() }} Packages</td>
+            <td><span class="badge-tm badge-tm-success">{{ a.status|capitalize }}</span></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

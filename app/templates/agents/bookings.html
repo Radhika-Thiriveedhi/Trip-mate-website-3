@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Agency Bookings – TripMate{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <span class="badge-tm badge-tm-sage mb-1">Orders</span>
+      <h2 class="fw-bold mb-0">Customer Package Bookings</h2>
+    </div>
+  </div>
+
+  {% if bookings %}
+    <div class="table-responsive">
+      <table class="table-tm">
+        <thead>
+          <tr>
+            <th>Reference</th>
+            <th>Package</th>
+            <th>Customer</th>
+            <th>Travel Date</th>
+            <th>Travelers</th>
+            <th>Total Price</th>
+            <th>Status</th>
+            <th>Update Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in bookings %}
+            <tr>
+              <td>
+                <span class="fw-bold font-monospace" style="color: var(--tm-primary);">{{ b.booking_reference }}</span>
+              </td>
+              <td>{{ b.package.title }}</td>
+              <td>
+                <span class="fw-semibold">{{ b.traveler.name }}</span>
+                <small class="d-block text-muted">{{ b.traveler.phone or b.traveler.email }}</small>
+              </td>
+              <td>{{ b.travel_date|date_format }}</td>
+              <td>{{ b.travelers_count }} guest(s)</td>
+              <td><strong>{{ b.total_amount|currency }}</strong></td>
+              <td>
+                {% if b.status == 'Confirmed' %}
+                  <span class="badge-tm badge-tm-success">Confirmed</span>
+                {% elif b.status == 'Cancelled' %}
+                  <span class="badge-tm badge-tm-danger">Cancelled</span>
+                {% else %}
+                  <span class="badge-tm badge-tm-amber">{{ b.status }}</span>
+                {% endif %}
+              </td>
+              <td>
+                <form action="{{ url_for('agents.update_booking_status', booking_id=b.id) }}" method="POST" class="d-flex gap-1">
+                  <select name="status" class="form-select form-select-sm" style="max-width: 120px;">
+                    <option value="Confirmed" {% if b.status == 'Confirmed' %}selected{% endif %}>Confirmed</option>
+                    <option value="Completed" {% if b.status == 'Completed' %}selected{% endif %}>Completed</option>
+                    <option value="Rejected" {% if b.status == 'Rejected' %}selected{% endif %}>Rejected</option>
+                  </select>
+                  <button type="submit" class="btn btn-sm btn-tm-outline py-0">Save</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="card-tm p-5 text-center text-muted">
+      No customer bookings placed for your packages yet.
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

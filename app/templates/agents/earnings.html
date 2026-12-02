@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Agency Earnings – TripMate{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="mb-4">
+    <span class="badge-tm badge-tm-terracotta mb-1">Financial Report</span>
+    <h2 class="fw-bold mb-0">Operator Earnings & Settlements</h2>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-md-4">
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Total Realized Revenue</div>
+          <div class="stat-val fs-3" style="color: var(--tm-primary);">{{ metrics.total_earnings|currency }}</div>
+        </div>
+        <div class="stat-icon-wrap stat-icon-terracotta"><i class="bi bi-wallet2"></i></div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Confirmed Bookings</div>
+          <div class="stat-val fs-3">{{ metrics.confirmed_bookings }}</div>
+        </div>
+        <div class="stat-icon-wrap stat-icon-sage"><i class="bi bi-check-circle"></i></div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Platform Settlement</div>
+          <div class="stat-val fs-3 text-success">Cleared</div>
+        </div>
+        <div class="stat-icon-wrap stat-icon-amber"><i class="bi bi-shield-check"></i></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

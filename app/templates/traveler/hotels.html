@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Hotel Reservations – TripMate{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <span class="badge-tm badge-tm-amber mb-1">Accommodation</span>
+      <h2 class="fw-bold mb-0">Hotel Stays & Reservations</h2>
+    </div>
+    <a href="{{ url_for('hotels.list_hotels') }}" class="btn btn-tm-primary btn-tm-sm">
+      <i class="bi bi-plus-lg me-1"></i> Book a Stay
+    </a>
+  </div>
+
+  {% if reservations %}
+    <div class="table-responsive">
+      <table class="table-tm">
+        <thead>
+          <tr>
+            <th>Reference</th>
+            <th>Hotel & Room</th>
+            <th>Check-in & Check-out</th>
+            <th>Rooms & Guests</th>
+            <th>Total Amount</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in reservations %}
+            <tr>
+              <td>
+                <span class="fw-bold font-monospace" style="color: var(--tm-primary);">{{ r.reservation_reference }}</span>
+                <small class="d-block text-muted">{{ r.created_at|date_format }}</small>
+              </td>
+              <td>
+                <span class="fw-semibold text-dark">{{ r.room_type.hotel.name }}</span>
+                <small class="d-block text-muted">{{ r.room_type.room_name }} ({{ r.room_type.hotel.city }})</small>
+              </td>
+              <td>
+                <strong>{{ r.check_in|date_format }}</strong> to <strong>{{ r.check_out|date_format }}</strong>
+                <small class="d-block text-muted">{{ r.nights }} night{{ 's' if r.nights > 1 else '' }}</small>
+              </td>
+              <td>
+                {{ r.rooms_count }} Room(s) / {{ r.guests_count }} Guest(s)
+              </td>
+              <td>
+                <strong class="text-dark">{{ r.total_amount|currency }}</strong>
+              </td>
+              <td>
+                <span class="badge-tm badge-tm-success">{{ r.status }}</span>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="card-tm p-5 text-center">
+      <i class="bi bi-building text-muted display-4"></i>
+      <h5 class="fw-bold mt-3">No hotel reservations found</h5>
+      <p class="text-muted small">Explore partner resorts and boutique hotels across top travel destinations.</p>
+      <a href="{{ url_for('hotels.list_hotels') }}" class="btn btn-tm-primary btn-tm-sm mx-auto">Browse Hotels</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

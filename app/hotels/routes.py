@@ -1,0 +1,188 @@
+from datetime import datetime, date
+from flask import Blueprint, render_template, request, redirect, url_for, flash
+from flask_login import login_required, current_user
+from app.extensions import db
+from app.models import Hotel, RoomType, HotelReservation
+from app.utils.decorators import hotel_required
+from app.services.availability_service import AvailabilityService
+from app.services.report_service import ReportService
+
+hotels_bp = Blueprint('hotels', __name__, url_prefix='/hotels')
+
+
+@hotels_bp.route('/')
+def list_hotels():
+    city = request.args.get('city', '').strip()
+    search = request.args.get('q', '').strip()
+
+    query = Hotel.query.filter_by(status='active')
+    if city:
+        query = query.filter(Hotel.city.ilike(f'%{city}%'))
+    if search:
+        query = query.filter(
+            (Hotel.name.ilike(f'%{search}%')) |
+            (Hotel.city.ilike(f'%{search}%')) |
+            (Hotel.state.ilike(f'%{search}%'))
+        )
+
+    hotels = query.all()
+    cities = db.session.query(Hotel.city).distinct().all()
+    cities = [c[0] for c in cities if c[0]]
+
+    return render_template(
+        'hotels/properties.html',
+        hotels=hotels,
+        cities=cities,
+        selected_city=city,
+        search_query=search,
+        is_public_view=True
+    )
+
+
+@hotels_bp.route('/<int:hotel_id>')
+def details(hotel_id):
+    hotel = Hotel.query.get_or_404(hotel_id)
+    rooms = hotel.rooms.all()
+    reviews = hotel.reviews.all()
+    return render_template('hotels/rooms.html', hotel=hotel, rooms=rooms, reviews=reviews, is_public_view=True)
+
+
+@hotels_bp.route('/rooms/<int:room_id>/book', methods=['GET', 'POST'])
+@login_required
+def book_room(room_id):
+    room = RoomType.query.get_or_404(room_id)
+
+    if request.method == 'POST':
+        check_in_str = request.form.get('check_in')
+        check_out_str = request.form.get('check_out')
+        rooms_count = int(request.form.get('rooms_count', 1))
+        guests_count = int(request.form.get('guests_count', 2))
+        payment_method = request.form.get('payment_method', 'Card')
+        special_requests = request.form.get('special_requests', '').strip()
+
+        try:
+            check_in = datetime.strptime(check_in_str, '%Y-%m-%d').date()
+            check_out = datetime.strptime(check_out_str, '%Y-%m-%d').date()
+        except (ValueError, TypeError):
+            flash('Please select valid check-in and check-out dates.', 'danger')
+            return render_template('hotels/availability.html', room=room)
+
+        reservation, err = AvailabilityService.book_hotel_room(
+            traveler_id=current_user.id,
+            room_type_id=room.id,
+            check_in=check_in,
+            check_out=check_out,
+            rooms_count=rooms_count,
+            guests_count=guests_count,
+            payment_method=payment_method,
+            special_requests=special_requests
+        )
+
+        if err:
+            flash(err, 'danger')
+            return render_template('hotels/availability.html', room=room)
+
+        flash('Hotel reservation confirmed successfully!', 'success')
+        return redirect(url_for('traveler.hotel_reservations'))
+
+    return render_template('hotels/availability.html', room=room)
+
+
+# Partner Dashboard & Operations
+@hotels_bp.route('/dashboard')
+@login_required
+@hotel_required
+def dashboard():
+    metrics = ReportService.get_hotel_metrics(current_user.id)
+    return render_template('hotels/dashboard.html', metrics=metrics)
+
+
+@hotels_bp.route('/properties')
+@login_required
+@hotel_required
+def manage_properties():
+    partner_hotels = Hotel.query.filter_by(partner_id=current_user.id).all()
+    return render_template('hotels/properties.html', hotels=partner_hotels, is_public_view=False)
+
+
+@hotels_bp.route('/properties/create', methods=['POST'])
+@login_required
+@hotel_required
+def create_property():
+    name = request.form.get('name', '').strip()
+    address = request.form.get('address', '').strip()
+    city = request.form.get('city', '').strip()
+    state = request.form.get('state', '').strip()
+    description = request.form.get('description', '').strip()
+    amenities = request.form.get('amenities', '').strip()
+    image = request.form.get('image', '').strip()
+
+    if not name or not city:
+        flash('Property name and city are required.', 'danger')
+        return redirect(url_for('hotels.manage_properties'))
+
+    hotel = Hotel(
+        partner_id=current_user.id,
+        name=name,
+        address=address,
+        city=city,
+        state=state,
+        description=description,
+        amenities=amenities or 'WiFi, Swimming Pool, Free Breakfast, AC Rooms',
+        image=image or 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&auto=format&fit=crop&q=80',
+        status='active'
+    )
+    db.session.add(hotel)
+    db.session.commit()
+    flash(f'Property "{hotel.name}" added successfully!', 'success')
+    return redirect(url_for('hotels.manage_properties'))
+
+
+@hotels_bp.route('/rooms')
+@login_required
+@hotel_required
+def manage_rooms():
+    partner_hotels = Hotel.query.filter_by(partner_id=current_user.id).all()
+    hotel_ids = [h.id for h in partner_hotels]
+    rooms = RoomType.query.filter(RoomType.hotel_id.in_(hotel_ids)).all() if hotel_ids else []
+    return render_template('hotels/rooms.html', rooms=rooms, hotels=partner_hotels, is_public_view=False)
+
+
+@hotels_bp.route('/rooms/create', methods=['POST'])
+@login_required
+@hotel_required
+def create_room():
+    hotel_id = int(request.form.get('hotel_id'))
+    room_name = request.form.get('room_name', '').strip()
+    price = float(request.form.get('price_per_night', 2500.0))
+    capacity = int(request.form.get('capacity', 2))
+    total_rooms = int(request.form.get('total_rooms', 10))
+    amenities = request.form.get('amenities', 'King Bed, Mountain View, WiFi, Bath')
+    description = request.form.get('description', '').strip()
+
+    room = RoomType(
+        hotel_id=hotel_id,
+        room_name=room_name,
+        price_per_night=price,
+        capacity=capacity,
+        total_rooms=total_rooms,
+        available_rooms=total_rooms,
+        amenities=amenities,
+        description=description,
+        image='https://images.unsplash.com/photo-1590490360182-c33d57733427?w=800&auto=format&fit=crop&q=80'
+    )
+    db.session.add(room)
+    db.session.commit()
+    flash('New room category created successfully!', 'success')
+    return redirect(url_for('hotels.manage_rooms'))
+
+
+@hotels_bp.route('/reservations')
+@login_required
+@hotel_required
+def reservations():
+    partner_hotels = Hotel.query.filter_by(partner_id=current_user.id).all()
+    hotel_ids = [h.id for h in partner_hotels]
+    room_ids = [r.id for r in RoomType.query.filter(RoomType.hotel_id.in_(hotel_ids)).all()] if hotel_ids else []
+    reservations_list = HotelReservation.query.filter(HotelReservation.room_type_id.in_(room_ids)).order_by(HotelReservation.created_at.desc()).all() if room_ids else []
+    return render_template('hotels/reservations.html', reservations=reservations_list)

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Saved Wishlist – TripMate{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="mb-4">
+    <span class="badge-tm badge-tm-terracotta mb-1">Wishlist</span>
+    <h2 class="fw-bold mb-0">Saved Destinations</h2>
+  </div>
+
+  {% if favorites %}
+    <div class="row g-4">
+      {% for f in favorites %}
+        {% if f.destination %}
+          <div class="col-md-6 col-lg-4">
+            <div class="card-tm h-100 d-flex flex-column">
+              <img src="{{ f.destination.image or 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=800' }}" alt="{{ f.destination.name }}" class="dest-card-img">
+              <div class="p-4 flex-grow-1 d-flex flex-column justify-content-between">
+                <div>
+                  <h5 class="fw-bold mb-1">{{ f.destination.name }}</h5>
+                  <p class="text-muted small mb-2"><i class="bi bi-geo-alt text-danger me-1"></i> {{ f.destination.state }}</p>
+                </div>
+                <div class="border-top pt-3 d-flex justify-content-between align-items-center">
+                  <span class="dest-price-tag">{{ f.destination.estimated_budget|currency }}</span>
+                  <a href="{{ url_for('destinations.details', dest_id=f.destination.id) }}" class="btn btn-tm-outline btn-tm-sm">Explore</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card-tm p-5 text-center">
+      <i class="bi bi-heart text-muted display-4"></i>
+      <h5 class="fw-bold mt-3">Your wishlist is currently empty</h5>
+      <p class="text-muted small">Tap the heart icon on any destination to save it here for future travels.</p>
+      <a href="{{ url_for('destinations.list_destinations') }}" class="btn btn-tm-primary btn-tm-sm mx-auto">Explore Destinations</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

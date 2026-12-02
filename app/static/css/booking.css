@@ -1,0 +1,66 @@
+/* Booking & Checkout Styles */
+
+.checkout-summary-box {
+  background: #FFFFFF;
+  border: 1px solid var(--tm-border);
+  border-radius: var(--tm-radius-lg);
+  padding: 1.75rem;
+  box-shadow: var(--tm-shadow-sm);
+  position: sticky;
+  top: 100px;
+}
+
+.checkout-price-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.6rem 0;
+  color: var(--tm-slate);
+  font-size: 0.95rem;
+}
+
+.checkout-price-row.total {
+  border-top: 1.5px dashed var(--tm-border);
+  margin-top: 0.5rem;
+  padding-top: 1rem;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--tm-dark);
+}
+
+.traveler-form-card {
+  background: #FFFFFF;
+  border: 1px solid var(--tm-border-light);
+  border-radius: var(--tm-radius-md);
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+/* Booking Voucher / Receipt */
+.voucher-card {
+  max-width: 720px;
+  margin: 0 auto;
+  background: #FFFFFF;
+  border: 1px solid var(--tm-border);
+  border-radius: var(--tm-radius-lg);
+  box-shadow: var(--tm-shadow-md);
+  padding: 2.5rem;
+}
+
+.voucher-header {
+  border-bottom: 2px solid var(--tm-border-light);
+  padding-bottom: 1.5rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.voucher-ref-pill {
+  background: var(--tm-primary-light);
+  color: var(--tm-primary);
+  font-weight: 700;
+  padding: 0.4rem 1rem;
+  border-radius: 30px;
+  font-family: monospace;
+  font-size: 1.05rem;
+}

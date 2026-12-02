@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Destination Catalog – Admin | TripMate{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <span class="badge-tm badge-tm-sage mb-1">Catalog</span>
+      <h2 class="fw-bold mb-0">Destination Master Records</h2>
+    </div>
+    <button class="btn btn-tm-primary btn-tm-sm" data-bs-toggle="collapse" data-bs-target="#newDestForm">
+      <i class="bi bi-plus-lg me-1"></i> Add Destination
+    </button>
+  </div>
+
+  <!-- Create Destination Collapse Form -->
+  <div class="collapse mb-4" id="newDestForm">
+    <div class="card-tm p-4">
+      <h5 class="fw-bold mb-3">Add New Travel Destination</h5>
+      <form action="{{ url_for('admin.create_destination') }}" method="POST">
+        <div class="row g-3 mb-3">
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Destination Name</label>
+            <input type="text" name="name" class="form-control" placeholder="e.g. Udaipur" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">State</label>
+            <input type="text" name="state" class="form-control" placeholder="Rajasthan" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Category</label>
+            <select name="category" class="form-select">
+              <option value="Heritage">Heritage</option>
+              <option value="Beach">Beach</option>
+              <option value="Mountain">Mountain</option>
+              <option value="Nature">Nature</option>
+              <option value="City">City</option>
+              <option value="Hill Station">Hill Station</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Best Season to Visit</label>
+            <input type="text" name="best_time_to_visit" class="form-control" value="October - March">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Estimated Budget (₹)</label>
+            <input type="number" name="estimated_budget" class="form-control" value="18000">
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Overview Description</label>
+          <textarea name="description" class="form-control" rows="2" required></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-tm-primary py-2">Create Destination</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table-tm">
+      <thead>
+        <tr>
+          <th>Destination</th>
+          <th>State / Country</th>
+          <th>Category</th>
+          <th>Est. Budget</th>
+          <th>Packages Count</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in destinations %}
+          <tr>
+            <td>
+              <span class="fw-bold text-dark">{{ d.name }}</span>
+            </td>
+            <td>{{ d.state }}, {{ d.country }}</td>
+            <td><span class="badge-tm badge-tm-terracotta">{{ d.category }}</span></td>
+            <td>{{ d.estimated_budget|currency }}</td>
+            <td>{{ d.packages.count() }} Packages</td>
+            <td>
+              <a href="{{ url_for('destinations.details', dest_id=d.id) }}" class="btn btn-sm btn-tm-outline py-0 px-2">View</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

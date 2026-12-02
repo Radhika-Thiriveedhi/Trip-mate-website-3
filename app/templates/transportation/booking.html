@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Book Transit – TripMate{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-6">
+      <div class="card-tm p-4 p-md-5">
+        <h3 class="fw-bold mb-1">Book Transportation</h3>
+        <p class="text-muted small mb-4">
+          {{ option.type }} &bull; {{ option.source }} to {{ option.destination }} ({{ option.provider_name }})
+        </p>
+
+        <form method="POST">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Date of Travel <span class="text-danger">*</span></label>
+            <input type="date" name="travel_date" class="form-control" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Number of Passengers</label>
+            <select name="passengers" class="form-select">
+              {% for i in range(1, min(option.remaining_seats + 1, 7)) %}
+                <option value="{{ i }}">{{ i }} Passenger{{ 's' if i > 1 else '' }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="p-3 bg-light rounded-3 border mb-4">
+            <div class="d-flex justify-content-between small">
+              <span class="text-muted">Fare per seat:</span>
+              <strong>{{ option.price|currency }}</strong>
+            </div>
+            <div class="d-flex justify-content-between small mt-1">
+              <span class="text-muted">Departure:</span>
+              <strong>{{ option.schedule }}</strong>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-tm-primary w-100 py-2">Confirm Transit Booking</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

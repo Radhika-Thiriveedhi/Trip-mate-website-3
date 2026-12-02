@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Hotel Reservations – Hotel Partner | TripMate{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="mb-4">
+    <span class="badge-tm badge-tm-amber mb-1">Bookings</span>
+    <h2 class="fw-bold mb-0">Guest Reservations</h2>
+  </div>
+
+  {% if reservations %}
+    <div class="table-responsive">
+      <table class="table-tm">
+        <thead>
+          <tr>
+            <th>Reference</th>
+            <th>Hotel & Room</th>
+            <th>Guest Name</th>
+            <th>Stay Window</th>
+            <th>Total Amount</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in reservations %}
+            <tr>
+              <td><span class="font-monospace fw-bold" style="color: var(--tm-primary);">{{ r.reservation_reference }}</span></td>
+              <td>
+                <span class="fw-semibold text-dark">{{ r.room_type.hotel.name }}</span>
+                <small class="d-block text-muted">{{ r.room_type.room_name }}</small>
+              </td>
+              <td>{{ r.traveler.name }}</td>
+              <td>{{ r.check_in|date_format }} to {{ r.check_out|date_format }} ({{ r.nights }} nights)</td>
+              <td><strong>{{ r.total_amount|currency }}</strong></td>
+              <td><span class="badge-tm badge-tm-success">{{ r.status }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="card-tm p-5 text-center text-muted">No reservations booked yet.</div>
+  {% endif %}
+</div>
+{% endblock %}

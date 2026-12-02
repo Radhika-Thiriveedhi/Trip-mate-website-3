@@ -1,0 +1,79 @@
+from datetime import datetime
+from flask import Blueprint, render_template, request, redirect, url_for, flash
+from flask_login import login_required, current_user
+from app.extensions import db
+from app.models import TransportOption, TransportBooking
+
+transportation_bp = Blueprint('transportation', __name__, url_prefix='/transportation')
+
+
+@transportation_bp.route('/')
+def list_options():
+    source = request.args.get('source', '').strip()
+    destination = request.args.get('destination', '').strip()
+    transport_type = request.args.get('type', '').strip()
+
+    query = TransportOption.query.filter_by(is_active=True)
+    if source:
+        query = query.filter(TransportOption.source.ilike(f'%{source}%'))
+    if destination:
+        query = query.filter(TransportOption.destination.ilike(f'%{destination}%'))
+    if transport_type and transport_type != 'All':
+        query = query.filter_by(type=transport_type)
+
+    options = query.all()
+    types = ['All', 'Cab', 'Bus', 'Train', 'Flight']
+
+    return render_template(
+        'transportation/list.html',
+        options=options,
+        types=types,
+        selected_type=transport_type or 'All',
+        source=source,
+        destination=destination
+    )
+
+
+@transportation_bp.route('/<int:transport_id>')
+def details(transport_id):
+    option = TransportOption.query.get_or_404(transport_id)
+    return render_template('transportation/details.html', option=option)
+
+
+@transportation_bp.route('/<int:transport_id>/book', methods=['GET', 'POST'])
+@login_required
+def booking(transport_id):
+    option = TransportOption.query.get_or_404(transport_id)
+
+    if request.method == 'POST':
+        travel_date_str = request.form.get('travel_date')
+        passengers = int(request.form.get('passengers', 1))
+
+        try:
+            travel_date = datetime.strptime(travel_date_str, '%Y-%m-%d').date()
+        except (ValueError, TypeError):
+            flash('Please select a valid future travel date.', 'danger')
+            return render_template('transportation/booking.html', option=option)
+
+        if option.remaining_seats < passengers:
+            flash(f'Only {option.remaining_seats} seats remaining on this schedule.', 'danger')
+            return render_template('transportation/booking.html', option=option)
+
+        total_price = option.price * passengers
+        option.remaining_seats -= passengers
+
+        booking_record = TransportBooking(
+            traveler_id=current_user.id,
+            transport_id=option.id,
+            travel_date=travel_date,
+            passengers=passengers,
+            total_price=total_price,
+            status='Confirmed'
+        )
+        db.session.add(booking_record)
+        db.session.commit()
+
+        flash('Transport booking confirmed successfully!', 'success')
+        return redirect(url_for('transportation.details', transport_id=option.id))
+
+    return render_template('transportation/booking.html', option=option)

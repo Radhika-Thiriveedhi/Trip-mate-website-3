@@ -1,0 +1,60 @@
+from flask import Blueprint, render_template, redirect, url_for, flash, request
+from flask_login import login_required, current_user
+from app.models import Booking
+from app.services.booking_service import BookingService
+
+bookings_bp = Blueprint('bookings', __name__, url_prefix='/bookings')
+
+
+@bookings_bp.route('/')
+@login_required
+def list_bookings():
+    if current_user.is_traveler:
+        bookings = Booking.query.filter_by(traveler_id=current_user.id).order_by(Booking.booking_date.desc()).all()
+    elif current_user.is_admin:
+        bookings = Booking.query.order_by(Booking.booking_date.desc()).all()
+    elif current_user.is_agent:
+        # Agency packages
+        pkg_ids = [p.id for p in current_user.packages_created.all()]
+        bookings = Booking.query.filter(Booking.package_id.in_(pkg_ids)).order_by(Booking.booking_date.desc()).all() if pkg_ids else []
+    else:
+        bookings = []
+
+    return render_template('bookings/list.html', bookings=bookings)
+
+
+@bookings_bp.route('/<int:booking_id>')
+@login_required
+def details(booking_id):
+    booking = Booking.query.get_or_404(booking_id)
+
+    # Permission check: traveler, package's agent, or admin
+    if current_user.role == 'traveler' and booking.traveler_id != current_user.id:
+        flash('Access denied.', 'danger')
+        return redirect(url_for('bookings.list_bookings'))
+
+    return render_template('bookings/details.html', booking=booking)
+
+
+@bookings_bp.route('/<int:booking_id>/confirmation')
+@login_required
+def confirmation(booking_id):
+    booking = Booking.query.get_or_404(booking_id)
+    if booking.traveler_id != current_user.id and not current_user.is_admin:
+        flash('Unauthorized access.', 'danger')
+        return redirect(url_for('bookings.list_bookings'))
+
+    return render_template('bookings/confirmation.html', booking=booking)
+
+
+@bookings_bp.route('/<int:booking_id>/cancel', methods=['POST'])
+@login_required
+def cancel(booking_id):
+    reason = request.form.get('reason', '').strip()
+    success, err = BookingService.cancel_booking(booking_id, current_user.id, reason)
+    if err:
+        flash(err, 'danger')
+    else:
+        flash('Booking has been cancelled. Your refund has been initiated.', 'info')
+
+    return redirect(url_for('bookings.details', booking_id=booking_id))

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Add Expense – {{ trip.title }} | TripMate{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-6">
+      <div class="card-tm p-4 p-md-5">
+        <h3 class="fw-bold mb-1">Log Travel Expense</h3>
+        <p class="text-muted small mb-4">Record hotel, meals, cab fares, or activity purchases for <strong>{{ trip.title }}</strong>.</p>
+
+        <form method="POST">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Expense Category <span class="text-danger">*</span></label>
+            <select name="category" class="form-select" required>
+              {% for cat in categories %}
+                <option value="{{ cat }}">{{ cat }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Amount (₹) <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text bg-white">₹</span>
+              <input type="number" name="amount" class="form-control" placeholder="2500" min="1" step="any" required>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Expense Date</label>
+            <input type="date" name="expense_date" class="form-control" value="{{ (trip.start_date).strftime('%Y-%m-%d') }}">
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label small fw-semibold">Description / Merchant <span class="text-danger">*</span></label>
+            <input type="text" name="description" class="form-control" placeholder="e.g. Seafood Dinner at Fisherman's Wharf" required>
+          </div>
+
+          <button type="submit" class="btn btn-tm-primary w-100 py-2">Add to Budget</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

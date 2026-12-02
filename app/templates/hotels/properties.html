@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}{% if is_public_view %}Hotels & Resorts – TripMate{% else %}Manage Properties – Hotel Partner{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  {% if is_public_view %}
+    <!-- Public Stays Finder -->
+    <div class="row align-items-center mb-4 g-3">
+      <div class="col-lg-6">
+        <span class="badge-tm badge-tm-amber mb-1">Accommodations</span>
+        <h2 class="fw-bold mb-0">Boutique Stays & Premium Resorts</h2>
+      </div>
+      <div class="col-lg-6">
+        <form method="GET" class="d-flex gap-2 justify-content-lg-end">
+          <input type="text" name="q" class="form-control" placeholder="Search hotel name..." value="{{ search_query or '' }}" style="max-width: 220px;">
+          <select name="city" class="form-select" onchange="this.form.submit()" style="max-width: 170px;">
+            <option value="">All Cities</option>
+            {% for c in cities %}
+              <option value="{{ c }}" {% if selected_city == c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="btn btn-tm-primary px-3"><i class="bi bi-search"></i></button>
+        </form>
+      </div>
+    </div>
+
+    {% if hotels %}
+      <div class="row g-4">
+        {% for h in hotels %}
+          <div class="col-md-6 col-lg-4">
+            <div class="card-tm h-100 d-flex flex-column">
+              <div class="position-relative">
+                <img src="{{ h.image or 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800' }}" alt="{{ h.name }}" class="dest-card-img">
+                <span class="badge-tm badge-tm-amber position-absolute top-0 end-0 m-3 shadow-sm">
+                  <i class="bi bi-star-fill text-warning"></i> {{ h.rating }}
+                </span>
+              </div>
+              <div class="p-4 flex-grow-1 d-flex flex-column justify-content-between">
+                <div>
+                  <h5 class="fw-bold mb-1">{{ h.name }}</h5>
+                  <p class="text-muted small mb-2"><i class="bi bi-geo-alt text-danger me-1"></i> {{ h.address }}, {{ h.city }}</p>
+                  <p class="text-muted small mb-3">{{ h.description or 'Exquisite hospitality and amenities designed for complete relaxation.' }}</p>
+                  
+                  <div class="small text-muted mb-3">
+                    <i class="bi bi-check2-circle text-success me-1"></i> {{ h.amenities }}
+                  </div>
+                </div>
+
+                <div class="border-top pt-3 d-flex justify-content-between align-items-center">
+                  <div>
+                    <small class="text-muted d-block" style="font-size: 0.72rem;">Starting from</small>
+                    <span class="dest-price-tag">{{ h.min_price|currency }}</span>
+                    <small class="text-muted">/night</small>
+                  </div>
+                  <a href="{{ url_for('hotels.details', hotel_id=h.id) }}" class="btn btn-tm-primary btn-tm-sm">
+                    View Rooms
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card-tm p-5 text-center text-muted">No hotel listings found for this search.</div>
+    {% endif %}
+
+  {% else %}
+    <!-- Hotelier Partner Property Management -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <span class="badge-tm badge-tm-terracotta mb-1">Partner Properties</span>
+        <h2 class="fw-bold mb-0">Your Registered Hotels</h2>
+      </div>
+      <button class="btn btn-tm-primary btn-tm-sm" data-bs-toggle="collapse" data-bs-target="#addPropertyForm">
+        <i class="bi bi-plus-lg me-1"></i> Add Property
+      </button>
+    </div>
+
+    <!-- Collapse form to add property -->
+    <div class="collapse mb-4" id="addPropertyForm">
+      <div class="card-tm p-4">
+        <h5 class="fw-bold mb-3">Register New Property</h5>
+        <form action="{{ url_for('hotels.create_property') }}" method="POST">
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Hotel / Resort Name</label>
+              <input type="text" name="name" class="form-control" placeholder="e.g. Whispering Palms Beach Resort" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">City</label>
+              <input type="text" name="city" class="form-control" placeholder="Goa" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">State</label>
+              <input type="text" name="state" class="form-control" placeholder="Goa" required>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Address</label>
+            <input type="text" name="address" class="form-control" placeholder="Candolim Beach Road, North Goa" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Amenities</label>
+            <input type="text" name="amenities" class="form-control" value="Swimming Pool, Free High-Speed WiFi, Multi-Cuisine Restaurant, Spa">
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Description</label>
+            <textarea name="description" class="form-control" rows="2"></textarea>
+          </div>
+          <button type="submit" class="btn btn-tm-primary py-2">Save Property</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      {% for h in hotels %}
+        <div class="col-md-6">
+          <div class="card-tm p-4">
+            <h5 class="fw-bold mb-1">{{ h.name }}</h5>
+            <p class="text-muted small mb-2"><i class="bi bi-geo-alt text-danger me-1"></i> {{ h.address }}, {{ h.city }}</p>
+            <div class="small text-muted mb-3"><i class="bi bi-door-open me-1"></i> {{ h.rooms.count() }} Room Categories listed</div>
+            <a href="{{ url_for('hotels.manage_rooms') }}" class="btn btn-tm-outline btn-tm-sm">Manage Rooms</a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

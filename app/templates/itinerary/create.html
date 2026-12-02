@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Create New Trip – TripMate{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <div class="card-tm p-4 p-md-5">
+        <div class="mb-4">
+          <span class="badge-tm badge-tm-sage mb-2">Trip Architect</span>
+          <h2 class="fw-bold">Plan Your Custom Trip</h2>
+          <p class="text-muted small">Set your travel destination, duration, and target budget to start organizing activities.</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('itinerary.create') }}">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Trip Title <span class="text-danger">*</span></label>
+            <input type="text" name="title" class="form-control" placeholder="e.g. 3-Day Goa Weekend Escape" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Destination</label>
+            <select name="destination_id" class="form-select">
+              <option value="">Select Destination (Optional)</option>
+              {% for d in destinations %}
+                <option value="{{ d.id }}">{{ d.name }} ({{ d.state }})</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Start Date <span class="text-danger">*</span></label>
+              <input type="date" name="start_date" class="form-control" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">End Date <span class="text-danger">*</span></label>
+              <input type="date" name="end_date" class="form-control" required>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Estimated Budget (₹)</label>
+            <div class="input-group">
+              <span class="input-group-text bg-white">₹</span>
+              <input type="number" name="estimated_budget" class="form-control" value="25000" min="1000">
+            </div>
+            <small class="text-muted">You can log real expenses and compare variances later.</small>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label small fw-semibold">Trip Notes & Goals</label>
+            <textarea name="notes" class="form-control" rows="2" placeholder="e.g. Beach hopping, sunset cruises, seafood exploration..."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-tm-primary w-100 py-2">
+            Create Trip & Build Itinerary
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

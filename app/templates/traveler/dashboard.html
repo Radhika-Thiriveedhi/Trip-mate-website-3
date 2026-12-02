@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}Traveler Dashboard – TripMate{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+  <!-- Sidebar -->
+  <aside class="dashboard-sidebar">
+    <div class="sidebar-heading">Traveler Portal</div>
+    <a href="{{ url_for('traveler.dashboard') }}" class="sidebar-nav-item active">
+      <i class="bi bi-grid-1x2"></i> Overview
+    </a>
+    <a href="{{ url_for('itinerary.list_trips') }}" class="sidebar-nav-item">
+      <i class="bi bi-calendar2-range"></i> My Trips
+    </a>
+    <a href="{{ url_for('itinerary.create') }}" class="sidebar-nav-item">
+      <i class="bi bi-plus-circle"></i> Create Trip
+    </a>
+    <a href="{{ url_for('bookings.list_bookings') }}" class="sidebar-nav-item">
+      <i class="bi bi-ticket-perforated"></i> Package Bookings
+    </a>
+    <a href="{{ url_for('traveler.hotel_reservations') }}" class="sidebar-nav-item">
+      <i class="bi bi-building"></i> Hotel Stays
+    </a>
+    <a href="{{ url_for('budget.dashboard') }}" class="sidebar-nav-item">
+      <i class="bi bi-wallet2"></i> Trip Budgets
+    </a>
+    <a href="{{ url_for('traveler.saved_destinations') }}" class="sidebar-nav-item">
+      <i class="bi bi-heart"></i> Wishlist
+    </a>
+    <a href="{{ url_for('traveler.profile') }}" class="sidebar-nav-item">
+      <i class="bi bi-person-gear"></i> Profile & Settings
+    </a>
+  </aside>
+
+  <!-- Dashboard Main Content -->
+  <main class="dashboard-content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h2 class="fw-bold mb-1">Hello, {{ current_user.name.split()[0] }}!</h2>
+        <p class="text-muted small mb-0">Track your journeys, bookings, and travel budgets in one place.</p>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('itinerary.create') }}" class="btn btn-tm-primary btn-tm-sm">
+          <i class="bi bi-calendar-plus me-1"></i> Plan a Trip
+        </a>
+        <a href="{{ url_for('packages.list_packages') }}" class="btn btn-tm-outline btn-tm-sm">
+          Explore Packages
+        </a>
+      </div>
+    </div>
+
+    <!-- Stat Metrics Row -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-3">
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">Planned Trips</div>
+            <div class="stat-val">{{ trips|length }}</div>
+          </div>
+          <div class="stat-icon-wrap stat-icon-terracotta">
+            <i class="bi bi-compass"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">Package Bookings</div>
+            <div class="stat-val">{{ bookings|length }}</div>
+          </div>
+          <div class="stat-icon-wrap stat-icon-sage">
+            <i class="bi bi-ticket-detailed"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">Hotel Stays</div>
+            <div class="stat-val">{{ hotel_res|length }}</div>
+          </div>
+          <div class="stat-icon-wrap stat-icon-amber">
+            <i class="bi bi-building-check"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">Total Invested</div>
+            <div class="stat-val fs-4">{{ total_spent|currency }}</div>
+          </div>
+          <div class="stat-icon-wrap stat-icon-dark">
+            <i class="bi bi-credit-card"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Trips & Recent Bookings -->
+    <div class="row g-4 mb-4">
+      <div class="col-lg-7">
+        <div class="card-tm p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0">Upcoming Trips & Itineraries</h5>
+            <a href="{{ url_for('itinerary.list_trips') }}" class="small fw-semibold">View All</a>
+          </div>
+
+          {% if trips %}
+            <div class="list-group list-group-flush">
+              {% for trip in trips[:4] %}
+                <div class="list-group-item px-0 py-3 border-bottom d-flex justify-content-between align-items-center">
+                  <div>
+                    <h6 class="fw-bold mb-1">{{ trip.title }}</h6>
+                    <small class="text-muted"><i class="bi bi-calendar-event me-1"></i> {{ trip.start_date|date_format }} &bull; {{ trip.duration_days }} Days</small>
+                  </div>
+                  <div class="text-end">
+                    <span class="badge-tm badge-tm-sage mb-1 d-inline-block">{{ trip.completion_percentage }}% ready</span>
+                    <div>
+                      <a href="{{ url_for('itinerary.details', trip_id=trip.id) }}" class="btn btn-sm btn-tm-outline py-1 px-2" style="font-size: 0.78rem;">Open Planner</a>
+                    </div>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="text-center py-4">
+              <p class="text-muted small mb-2">No active trip itineraries right now.</p>
+              <a href="{{ url_for('itinerary.create') }}" class="btn btn-tm-primary btn-tm-sm">Create New Trip</a>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="card-tm p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0">Recent Bookings</h5>
+            <a href="{{ url_for('bookings.list_bookings') }}" class="small fw-semibold">All Bookings</a>
+          </div>
+
+          {% if bookings %}
+            {% for b in bookings[:3] %}
+              <div class="p-3 mb-2 rounded-3 bg-light border">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <span class="fw-bold text-dark font-monospace" style="font-size: 0.85rem;">{{ b.booking_reference }}</span>
+                  <span class="badge bg-success-subtle text-success border small">{{ b.status }}</span>
+                </div>
+                <div class="small fw-semibold text-truncate mb-1">{{ b.package.title }}</div>
+                <div class="d-flex justify-content-between align-items-center small text-muted">
+                  <span>{{ b.travel_date|date_format }}</span>
+                  <strong class="text-dark">{{ b.total_amount|currency }}</strong>
+                </div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <p class="text-muted small text-center py-4">No recent bookings found.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

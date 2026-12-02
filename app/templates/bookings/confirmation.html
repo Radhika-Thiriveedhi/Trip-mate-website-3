@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Booking Confirmed! – TripMate{% endblock %}
+
+{% block content %}
+<div class="container py-5 text-center">
+  <div class="max-w-600 mx-auto card-tm p-4 p-md-5">
+    <div class="brand-icon mx-auto mb-3" style="width: 68px; height: 68px; font-size: 2rem; background: var(--tm-secondary);">
+      <i class="bi bi-check-lg text-white"></i>
+    </div>
+    <span class="badge-tm badge-tm-success mb-2">Reservation Completed</span>
+    <h2 class="fw-bold mb-2">You're Going on an Adventure!</h2>
+    <p class="text-muted small mb-4">
+      Your booking for <strong>{{ booking.package.title }}</strong> has been confirmed. Your travel voucher reference is:
+    </p>
+
+    <div class="p-3 rounded-3 bg-light border mb-4 font-monospace fs-4 fw-bold" style="color: var(--tm-primary);">
+      {{ booking.booking_reference }}
+    </div>
+
+    <div class="d-flex justify-content-center gap-3">
+      <a href="{{ url_for('bookings.details', booking_id=booking.id) }}" class="btn btn-tm-primary">
+        <i class="bi bi-ticket-perforated me-1"></i> View Booking Voucher
+      </a>
+      <a href="{{ url_for('traveler.dashboard') }}" class="btn btn-tm-outline">
+        Go to Dashboard
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

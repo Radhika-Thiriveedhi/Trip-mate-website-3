@@ -1,0 +1,149 @@
+/* Landing Page Specific Enhancements */
+
+.hero-section {
+  position: relative;
+  padding: 5.5rem 0 4.5rem 0;
+  background: radial-gradient(circle at 85% 20%, rgba(229, 168, 35, 0.12) 0%, transparent 40%),
+              radial-gradient(circle at 10% 80%, rgba(217, 93, 57, 0.08) 0%, transparent 50%),
+              var(--tm-bg);
+  overflow: hidden;
+}
+
+.hero-tagline {
+  font-size: 0.875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tm-primary);
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+  display: inline-block;
+}
+
+.hero-title {
+  font-size: 3.4rem;
+  line-height: 1.15;
+  font-weight: 800;
+  color: var(--tm-dark);
+  margin-bottom: 1.4rem;
+}
+
+.hero-title span {
+  color: var(--tm-primary);
+  position: relative;
+  display: inline-block;
+}
+
+.hero-subtitle {
+  font-size: 1.15rem;
+  color: var(--tm-muted);
+  margin-bottom: 2rem;
+  max-width: 540px;
+}
+
+.hero-search-box {
+  background: #FFFFFF;
+  border: 1px solid var(--tm-border);
+  padding: 0.85rem 1.2rem;
+  border-radius: var(--tm-radius-lg);
+  box-shadow: 0 10px 30px rgba(30, 37, 45, 0.08);
+}
+
+.hero-image-wrapper {
+  position: relative;
+}
+
+.hero-main-img {
+  width: 100%;
+  border-radius: var(--tm-radius-lg);
+  box-shadow: var(--tm-shadow-lg);
+  object-fit: cover;
+  height: 480px;
+}
+
+.hero-floating-card {
+  position: absolute;
+  bottom: -20px;
+  left: -20px;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(12px);
+  padding: 1.1rem 1.4rem;
+  border-radius: var(--tm-radius-md);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
+  border: 1px solid var(--tm-border-light);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.floating-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--tm-secondary-light);
+  color: var(--tm-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+}
+
+/* Feature Pillars */
+.feature-box {
+  background: #FFFFFF;
+  border: 1px solid var(--tm-border-light);
+  border-radius: var(--tm-radius-md);
+  padding: 2rem;
+  height: 100%;
+  transition: all 0.3s ease;
+}
+
+.feature-box:hover {
+  transform: translateY(-5px);
+  border-color: var(--tm-primary-border);
+  box-shadow: var(--tm-shadow-md);
+}
+
+.feature-icon-wrap {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--tm-primary-light);
+  color: var(--tm-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+/* Destination Cards */
+.dest-card-img {
+  height: 230px;
+  width: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.card-tm:hover .dest-card-img {
+  transform: scale(1.04);
+}
+
+.dest-price-tag {
+  font-weight: 700;
+  color: var(--tm-primary);
+  font-size: 1.15rem;
+}
+
+/* Package Card Specifics */
+.package-duration-badge {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background: rgba(30, 37, 45, 0.85);
+  backdrop-filter: blur(6px);
+  color: #FFFFFF;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.35rem 0.75rem;
+  border-radius: 20px;
+}

@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Create Tour Package – TripMate{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      <div class="card-tm p-4 p-md-5">
+        <h3 class="fw-bold mb-2">Create Travel Package</h3>
+        <p class="text-muted small mb-4">Specify package highlights, inclusions, and capacity limits.</p>
+
+        <form method="POST" enctype="multipart/form-data">
+          <div class="row g-3 mb-3">
+            <div class="col-md-8">
+              <label class="form-label small fw-semibold">Package Title <span class="text-danger">*</span></label>
+              <input type="text" name="title" class="form-control" placeholder="e.g. Kerala 5-Day Backwater & Tea Estate Holiday" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Destination <span class="text-danger">*</span></label>
+              <select name="destination_id" class="form-select" required>
+                {% for d in destinations %}
+                  <option value="{{ d.id }}">{{ d.name }} ({{ d.state }})</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">Days</label>
+              <input type="number" name="duration_days" class="form-control" value="5" min="1" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">Nights</label>
+              <input type="number" name="duration_nights" class="form-control" value="4" min="0" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">Price per Person (₹) <span class="text-danger">*</span></label>
+              <input type="number" name="price" class="form-control" value="18000" min="500" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">Max Capacity</label>
+              <input type="number" name="capacity" class="form-control" value="20" min="1" required>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Accommodation Details</label>
+              <input type="text" name="accommodation_type" class="form-control" value="4-Star Luxury Resort with Pool">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Transportation Details</label>
+              <input type="text" name="transportation_type" class="form-control" value="Private AC Sedan for All Sightseeing">
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Meal Plan</label>
+              <input type="text" name="meal_info" class="form-control" value="Daily Buffet Breakfast & Dinner">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Activities & Sightseeing</label>
+              <input type="text" name="activities_info" class="form-control" value="Tea Museum tour, Boating, Spice Plantation">
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Package Overview Description</label>
+            <textarea name="description" class="form-control" rows="3" placeholder="Describe what makes this holiday package memorable..."></textarea>
+          </div>
+
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Inclusions (One per line)</label>
+              <textarea name="inclusions" class="form-control" rows="4" placeholder="Airport transfers&#10;Daily breakfast&#10;Private cab for all transfers&#10;Houseboat cruise"></textarea>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Exclusions (One per line)</label>
+              <textarea name="exclusions" class="form-control" rows="4" placeholder="Flight tickets&#10;Personal laundry & tips&#10;Optional water sport fees"></textarea>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-tm-primary w-100 py-2">Publish Travel Package</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

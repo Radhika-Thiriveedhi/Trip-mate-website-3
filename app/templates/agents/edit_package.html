@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Package – TripMate{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card-tm p-4">
+        <h4 class="fw-bold mb-3">Edit: {{ package.title }}</h4>
+        <form method="POST">
+          <div class="row g-3 mb-3">
+            <div class="col-md-8">
+              <label class="form-label small fw-semibold">Title</label>
+              <input type="text" name="title" class="form-control" value="{{ package.title }}" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Destination</label>
+              <select name="destination_id" class="form-select">
+                {% for d in destinations %}
+                  <option value="{{ d.id }}" {% if package.destination_id == d.id %}selected{% endif %}>{{ d.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Price per Person (₹)</label>
+              <input type="number" name="price" class="form-control" value="{{ package.price }}" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Capacity</label>
+              <input type="number" name="capacity" class="form-control" value="{{ package.capacity }}" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Status</label>
+              <div class="form-check form-switch mt-2">
+                <input class="form-check-input" type="checkbox" name="is_active" value="1" {% if package.is_active %}checked{% endif %}>
+                <label class="form-check-label small">Active for booking</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Description</label>
+            <textarea name="description" class="form-control" rows="3">{{ package.description }}</textarea>
+          </div>
+
+          <button type="submit" class="btn btn-tm-primary w-100 py-2">Update Package</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

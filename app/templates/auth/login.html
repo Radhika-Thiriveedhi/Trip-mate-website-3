@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Sign In – TripMate{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-5">
+      <div class="card-tm p-4 p-md-5">
+        <div class="text-center mb-4">
+          <div class="brand-icon mx-auto mb-2">
+            <i class="bi bi-compass"></i>
+          </div>
+          <h3 class="fw-bold">Welcome Back</h3>
+          <p class="text-muted small">Sign in to access your trips, packages, or bookings</p>
+        </div>
+
+        <!-- 1-Click Fast Role Sign-in Helper -->
+        <div class="p-3 mb-4 rounded-3" style="background-color: var(--tm-primary-light); border: 1px dashed var(--tm-primary-border);">
+          <small class="fw-bold text-dark d-block mb-2"><i class="bi bi-lightning-charge-fill text-warning"></i> Quick Demo Role Sign-In (1-Click):</small>
+          <div class="d-flex flex-wrap gap-2">
+            <a href="{{ url_for('auth.demo_login', role='admin') }}" class="btn btn-sm btn-outline-dark bg-white">Admin</a>
+            <a href="{{ url_for('auth.demo_login', role='agent') }}" class="btn btn-sm btn-outline-dark bg-white">Travel Agent</a>
+            <a href="{{ url_for('auth.demo_login', role='hotel') }}" class="btn btn-sm btn-outline-dark bg-white">Hotel Partner</a>
+            <a href="{{ url_for('auth.demo_login', role='traveler') }}" class="btn btn-sm btn-outline-dark bg-white">Traveler</a>
+          </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.login', next=request.args.get('next')) }}">
+          {{ form.hidden_tag() if form.hidden_tag }}
+          
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Email Address</label>
+            <div class="input-group">
+              <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-envelope"></i></span>
+              <input type="email" name="email" class="form-control border-start-0" placeholder="name@tripmate.com" required value="{{ form.email.data or '' }}">
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <div class="d-flex justify-content-between">
+              <label class="form-label small fw-semibold">Password</label>
+              <a href="{{ url_for('auth.forgot_password') }}" class="small text-muted">Forgot?</a>
+            </div>
+            <div class="input-group">
+              <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-lock"></i></span>
+              <input type="password" name="password" class="form-control border-start-0" placeholder="••••••••" required>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-tm-primary w-100 py-2 mt-2">Sign In to TripMate</button>
+        </form>
+
+        <div class="text-center mt-4 pt-3 border-top">
+          <small class="text-muted">Don't have an account yet? <a href="{{ url_for('auth.register') }}" class="fw-bold">Create account</a></small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

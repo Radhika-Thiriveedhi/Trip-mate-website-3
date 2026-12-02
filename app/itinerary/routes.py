@@ -1,0 +1,136 @@
+from datetime import datetime
+from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify
+from flask_login import login_required, current_user
+from app.extensions import db
+from app.models import Trip, Destination, Itinerary
+from app.services.itinerary_service import ItineraryService
+from app.utils.decorators import traveler_required
+
+itinerary_bp = Blueprint('itinerary', __name__, url_prefix='/itinerary')
+
+
+@itinerary_bp.route('/')
+@login_required
+def list_trips():
+    trips = Trip.query.filter_by(traveler_id=current_user.id).order_by(Trip.start_date.desc()).all()
+    return render_template('itinerary/list.html', trips=trips)
+
+
+@itinerary_bp.route('/create', methods=['GET', 'POST'])
+@login_required
+def create():
+    destinations = Destination.query.order_by(Destination.name).all()
+    if request.method == 'POST':
+        title = request.form.get('title', '').strip()
+        destination_id = request.form.get('destination_id')
+        start_date_str = request.form.get('start_date')
+        end_date_str = request.form.get('end_date')
+        budget = request.form.get('estimated_budget', 25000.0)
+        notes = request.form.get('notes', '').strip()
+
+        try:
+            start_date = datetime.strptime(start_date_str, '%Y-%m-%d').date()
+            end_date = datetime.strptime(end_date_str, '%Y-%m-%d').date()
+        except (ValueError, TypeError):
+            flash('Please enter valid dates for your trip.', 'danger')
+            return render_template('itinerary/create.html', destinations=destinations)
+
+        dest_id = int(destination_id) if destination_id and destination_id.isdigit() else None
+
+        trip, err = ItineraryService.create_trip(
+            traveler_id=current_user.id,
+            title=title,
+            destination_id=dest_id,
+            start_date=start_date,
+            end_date=end_date,
+            estimated_budget=budget,
+            notes=notes
+        )
+
+        if err:
+            flash(err, 'danger')
+            return render_template('itinerary/create.html', destinations=destinations)
+
+        flash('Your new trip planner and itinerary has been created!', 'success')
+        return redirect(url_for('itinerary.details', trip_id=trip.id))
+
+    return render_template('itinerary/create.html', destinations=destinations)
+
+
+@itinerary_bp.route('/<int:trip_id>')
+@login_required
+def details(trip_id):
+    trip = Trip.query.get_or_404(trip_id)
+    if trip.traveler_id != current_user.id and not current_user.is_admin:
+        flash('Unauthorized access to this itinerary.', 'danger')
+        return redirect(url_for('itinerary.list_trips'))
+
+    # Group activities by day
+    days_data = {}
+    for d in range(1, trip.duration_days + 1):
+        days_data[d] = []
+
+    for item in trip.itineraries:
+        if item.day_number not in days_data:
+            days_data[item.day_number] = []
+        days_data[item.day_number].append(item)
+
+    return render_template('itinerary/details.html', trip=trip, days_data=days_data)
+
+
+@itinerary_bp.route('/<int:trip_id>/activity/add', methods=['POST'])
+@login_required
+def add_activity(trip_id):
+    trip = Trip.query.get_or_404(trip_id)
+    if trip.traveler_id != current_user.id:
+        flash('Unauthorized.', 'danger')
+        return redirect(url_for('itinerary.list_trips'))
+
+    day_number = request.form.get('day_number', 1)
+    activity = request.form.get('activity', '').strip()
+    location = request.form.get('location', '').strip()
+    start_time = request.form.get('start_time', '09:00 AM').strip()
+    notes = request.form.get('notes', '').strip()
+
+    if not activity:
+        flash('Activity description is required.', 'warning')
+        return redirect(url_for('itinerary.details', trip_id=trip.id))
+
+    item, err = ItineraryService.add_activity(
+        trip_id=trip.id,
+        day_number=day_number,
+        activity=activity,
+        location=location,
+        start_time=start_time,
+        notes=notes
+    )
+
+    if err:
+        flash(err, 'danger')
+    else:
+        flash('Activity added to day itinerary!', 'success')
+
+    return redirect(url_for('itinerary.details', trip_id=trip.id))
+
+
+@itinerary_bp.route('/activity/<int:item_id>/toggle', methods=['POST'])
+@login_required
+def toggle_activity(item_id):
+    success, state = ItineraryService.toggle_activity(item_id, current_user.id)
+    if not success:
+        return jsonify({'success': False, 'message': 'Failed to toggle'}), 400
+    return jsonify({'success': True, 'completed': state})
+
+
+@itinerary_bp.route('/<int:trip_id>/delete', methods=['POST'])
+@login_required
+def delete(trip_id):
+    trip = Trip.query.get_or_404(trip_id)
+    if trip.traveler_id != current_user.id and not current_user.is_admin:
+        flash('Unauthorized.', 'danger')
+        return redirect(url_for('itinerary.list_trips'))
+
+    db.session.delete(trip)
+    db.session.commit()
+    flash('Trip and associated itinerary deleted.', 'info')
+    return redirect(url_for('itinerary.list_trips'))

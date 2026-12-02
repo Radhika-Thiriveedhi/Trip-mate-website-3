@@ -1,0 +1,31 @@
+import pytest
+from app import create_app
+from app.extensions import db
+from app.models import User, Destination, Review
+
+
+@pytest.fixture
+def app():
+    app = create_app('testing')
+    with app.app_context():
+        db.create_all()
+        yield app
+        db.session.remove()
+        db.drop_all()
+
+
+def test_review_ratings(app):
+    with app.app_context():
+        traveler = User(name="Reviewer", email="reviewer@test.com", role="traveler")
+        traveler.set_password("pass")
+        dest = Destination(name="Jaipur", state="Rajasthan", category="Heritage", description="Palaces")
+        db.session.add_all([traveler, dest])
+        db.session.commit()
+
+        rev1 = Review(traveler_id=traveler.id, destination_id=dest.id, rating=5, comment="Magnificent palaces!")
+        rev2 = Review(traveler_id=traveler.id, destination_id=dest.id, rating=4, comment="Great cultural experience.")
+        db.session.add_all([rev1, rev2])
+        db.session.commit()
+
+        assert dest.review_count == 2
+        assert dest.average_rating == 4.5

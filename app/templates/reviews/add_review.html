@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Submit a Review – TripMate{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <div class="card-tm p-4 p-md-5">
+        <h3 class="fw-bold mb-1">Share Your Travel Experience</h3>
+        <p class="text-muted small mb-4">Help fellow adventurers by rating your holiday package, destination, or boutique hotel.</p>
+
+        <form method="POST">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Destination</label>
+            <select name="destination_id" class="form-select">
+              <option value="">Select Destination (Optional)</option>
+              {% for d in destinations %}
+                <option value="{{ d.id }}" {% if preselected_dest == d.id %}selected{% endif %}>{{ d.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Holiday Package</label>
+            <select name="package_id" class="form-select">
+              <option value="">Select Package (Optional)</option>
+              {% for p in packages %}
+                <option value="{{ p.id }}" {% if preselected_package == p.id %}selected{% endif %}>{{ p.title }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Rating (1 to 5 Stars) <span class="text-danger">*</span></label>
+            <select name="rating" class="form-select">
+              <option value="5">★★★★★ (5 Stars - Exceptional)</option>
+              <option value="4">★★★★☆ (4 Stars - Very Good)</option>
+              <option value="3">★★★☆☆ (3 Stars - Average)</option>
+              <option value="2">★★☆☆☆ (2 Stars - Mediocre)</option>
+              <option value="1">★☆☆☆☆ (1 Star - Disappointing)</option>
+            </select>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label small fw-semibold">Review Feedback <span class="text-danger">*</span></label>
+            <textarea name="comment" class="form-control" rows="4" placeholder="Describe the scenery, hospitality, guides, and highlights of your trip..." required></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-tm-primary w-100 py-2">Submit Verified Review</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

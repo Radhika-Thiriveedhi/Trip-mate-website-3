@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Platform Analytics – Admin | TripMate{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="mb-4">
+    <span class="badge-tm badge-tm-sage mb-1">Business Intelligence</span>
+    <h2 class="fw-bold mb-0">Platform Analytics & Financial Health</h2>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-lg-8">
+      <div class="card-tm p-4">
+        <h5 class="fw-bold mb-3">Revenue & Bookings Trajectory</h5>
+        <div style="height: 320px;">
+          <canvas id="analyticsTrajectoryCanvas"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card-tm p-4 h-100">
+        <h5 class="fw-bold mb-3">Top Booked Destinations</h5>
+        <ul class="list-group list-group-flush">
+          {% for d in metrics.popular_destinations %}
+            <li class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center">
+              <span>{{ d.name }}</span>
+              <span class="badge bg-light text-dark border">{{ d.count }} bookings</span>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const monthlyData = {{ metrics.monthly_data|tojson }};
+    initAnalyticsChart('analyticsTrajectoryCanvas', monthlyData);
+  });
+</script>
+{% endblock %}

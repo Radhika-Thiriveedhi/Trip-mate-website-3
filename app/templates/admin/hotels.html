@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Hotel Partners – Admin | TripMate{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="mb-4">
+    <span class="badge-tm badge-tm-amber mb-1">Partners</span>
+    <h2 class="fw-bold mb-0">Registered Hotel Properties</h2>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table-tm">
+      <thead>
+        <tr>
+          <th>Hotel Name</th>
+          <th>Location</th>
+          <th>Partner Account</th>
+          <th>Rooms Listed</th>
+          <th>Rating</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for h in hotels %}
+          <tr>
+            <td class="fw-bold">{{ h.name }}</td>
+            <td>{{ h.city }}, {{ h.state }}</td>
+            <td>{{ h.partner.name }}</td>
+            <td>{{ h.rooms.count() }} Categories</td>
+            <td><i class="bi bi-star-fill text-warning"></i> {{ h.rating }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

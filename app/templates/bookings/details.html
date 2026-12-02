@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}Booking {{ booking.booking_reference }} – Travel Voucher | TripMate{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4 d-print-none">
+    <a href="{{ url_for('bookings.list_bookings') }}" class="btn btn-tm-outline btn-tm-sm">
+      <i class="bi bi-arrow-left me-1"></i> Back to Bookings
+    </a>
+    <div class="d-flex gap-2">
+      <button onclick="window.print()" class="btn btn-tm-outline btn-tm-sm">
+        <i class="bi bi-printer me-1"></i> Print / Save Voucher
+      </button>
+      {% if booking.is_cancellable and current_user.id == booking.traveler_id %}
+        <button type="button" class="btn btn-outline-danger btn-tm-sm" data-bs-toggle="modal" data-bs-target="#cancelModal">
+          Cancel Booking
+        </button>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Voucher Card / Digital Receipt -->
+  <div class="voucher-card">
+    <div class="voucher-header">
+      <div class="d-flex align-items-center gap-2">
+        <div class="brand-icon">
+          <i class="bi bi-compass"></i>
+        </div>
+        <div>
+          <h4 class="fw-bold mb-0">Trip<span style="color: var(--tm-primary);">Mate</span></h4>
+          <small class="text-muted">Official Travel Confirmation & Booking Voucher</small>
+        </div>
+      </div>
+      <div>
+        <span class="voucher-ref-pill">{{ booking.booking_reference }}</span>
+      </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+      <div class="col-md-6">
+        <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 0.75rem;">Tour Package</small>
+        <h5 class="fw-bold mb-1">{{ booking.package.title }}</h5>
+        <div class="text-muted small"><i class="bi bi-geo-alt me-1"></i> {{ booking.package.destination.name }}, {{ booking.package.destination.state }}</div>
+        <div class="text-muted small"><i class="bi bi-clock me-1"></i> Duration: {{ booking.package.duration_display }}</div>
+      </div>
+      <div class="col-md-6 text-md-end">
+        <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 0.75rem;">Booking Status</small>
+        {% if booking.status == 'Confirmed' %}
+          <span class="badge-tm badge-tm-success fs-6"><i class="bi bi-check-circle-fill me-1"></i> Confirmed & Paid</span>
+        {% elif booking.status == 'Cancelled' %}
+          <span class="badge-tm badge-tm-danger fs-6"><i class="bi bi-x-circle-fill me-1"></i> Cancelled</span>
+        {% else %}
+          <span class="badge-tm badge-tm-amber fs-6">{{ booking.status }}</span>
+        {% endif %}
+        <div class="text-muted small mt-1">Booked on {{ booking.booking_date|date_format }}</div>
+      </div>
+    </div>
+
+    <!-- Booking Specs Grid -->
+    <div class="p-3 rounded-3 bg-light border mb-4">
+      <div class="row g-3">
+        <div class="col-sm-4">
+          <small class="text-muted d-block">Travel Start Date</small>
+          <strong class="text-dark">{{ booking.travel_date|date_format }}</strong>
+        </div>
+        <div class="col-sm-4">
+          <small class="text-muted d-block">Number of Travelers</small>
+          <strong class="text-dark">{{ booking.travelers_count }} Person(s)</strong>
+        </div>
+        <div class="col-sm-4">
+          <small class="text-muted d-block">Total Paid Amount</small>
+          <strong class="fs-5" style="color: var(--tm-primary);">{{ booking.total_amount|currency }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Traveler Roster -->
+    <h6 class="fw-bold mb-2">Registered Travelers</h6>
+    <div class="table-responsive mb-4">
+      <table class="table table-sm table-bordered">
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>Traveler Name</th>
+            <th>Age</th>
+            <th>Gender</th>
+            <th>Contact</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in booking.travelers %}
+            <tr>
+              <td>{{ loop.index }}</td>
+              <td class="fw-semibold">{{ t.traveler_name }}</td>
+              <td>{{ t.age }}</td>
+              <td>{{ t.gender }}</td>
+              <td>{{ t.contact_number or 'N/A' }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Inclusions & Agency Details -->
+    <div class="row g-4 pt-3 border-top">
+      <div class="col-md-6">
+        <h6 class="fw-bold mb-1">Services Included</h6>
+        <ul class="list-unstyled small text-muted mb-0">
+          <li><i class="bi bi-check2 text-success me-1"></i> {{ booking.package.accommodation_type }}</li>
+          <li><i class="bi bi-check2 text-success me-1"></i> {{ booking.package.transportation_type }}</li>
+          <li><i class="bi bi-check2 text-success me-1"></i> {{ booking.package.meal_info }}</li>
+          <li><i class="bi bi-check2 text-success me-1"></i> {{ booking.package.activities_info }}</li>
+        </ul>
+      </div>
+      <div class="col-md-6 text-md-end">
+        <h6 class="fw-bold mb-1">Accredited Agency</h6>
+        <div class="small fw-semibold text-dark">{{ booking.package.agent.company_name or booking.package.agent.name }}</div>
+        <div class="small text-muted">{{ booking.package.agent.email }}</div>
+        <div class="small text-muted">Phone: {{ booking.package.agent.phone or '+91 98765 00000' }}</div>
+      </div>
+    </div>
+
+    {% if booking.cancellation %}
+      <div class="alert alert-warning mt-4 mb-0">
+        <h6 class="fw-bold"><i class="bi bi-info-circle me-1"></i> Cancellation Record:</h6>
+        <p class="small mb-1">Reason: {{ booking.cancellation.reason }}</p>
+        <p class="small mb-0">Approved Refund: <strong>{{ booking.cancellation.refund_amount|currency }}</strong> (90% standard refund rule)</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Cancellation Modal -->
+{% if booking.is_cancellable %}
+<div class="modal fade" id="cancelModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form action="{{ url_for('bookings.cancel', booking_id=booking.id) }}" method="POST">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold text-danger"><i class="bi bi-exclamation-triangle me-1"></i> Cancel Booking</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <p class="small text-muted">
+            Are you sure you want to cancel booking <strong>{{ booking.booking_reference }}</strong>?
+            Upon cancellation, your spots will be released and a 90% refund of <strong>{{ (booking.total_amount * 0.9)|currency }}</strong> will be processed.
+          </p>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Reason for Cancellation</label>
+            <textarea name="reason" class="form-control" rows="3" required placeholder="Please let us know why you are cancelling..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Keep Booking</button>
+          <button type="submit" class="btn btn-danger btn-sm">Confirm Cancellation</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}All Packages – Admin | TripMate{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="mb-4">
+    <span class="badge-tm badge-tm-terracotta mb-1">Inventory Master</span>
+    <h2 class="fw-bold mb-0">Platform Travel Packages</h2>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table-tm">
+      <thead>
+        <tr>
+          <th>Package</th>
+          <th>Agency</th>
+          <th>Destination</th>
+          <th>Price</th>
+          <th>Spots</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in packages %}
+          <tr>
+            <td>
+              <span class="fw-bold text-dark">{{ p.title }}</span>
+              <small class="d-block text-muted">{{ p.duration_display }}</small>
+            </td>
+            <td>{{ p.agent.name }}</td>
+            <td>{{ p.destination.name }}</td>
+            <td><strong>{{ p.price|currency }}</strong></td>
+            <td>{{ p.remaining_capacity }} / {{ p.capacity }}</td>
+            <td>
+              <span class="badge-tm {% if p.is_active %}badge-tm-success{% else %}badge-tm-danger{% endif %}">
+                {{ 'Active' if p.is_active else 'Inactive' }}
+              </span>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Executive Reports – TripMate{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="mb-4">
+    <span class="badge-tm badge-tm-sage mb-1">Reporting Center</span>
+    <h2 class="fw-bold mb-0">Executive Platform Reports</h2>
+  </div>
+
+  {% if admin_metrics %}
+    <div class="card-tm p-4 mb-4">
+      <h5 class="fw-bold mb-3">System-Wide Performance Summary</h5>
+      <div class="row g-3">
+        <div class="col-md-3">
+          <div class="stat-card">
+            <div>
+              <div class="stat-label">Total Revenue</div>
+              <div class="stat-val fs-4">{{ admin_metrics.total_revenue|currency }}</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="stat-card">
+            <div>
+              <div class="stat-label">Total Bookings</div>
+              <div class="stat-val fs-4">{{ admin_metrics.total_bookings }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

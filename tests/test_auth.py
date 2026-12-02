@@ -1,0 +1,49 @@
+import pytest
+from app import create_app
+from app.extensions import db
+from app.models import User
+
+
+@pytest.fixture
+def app():
+    app = create_app('testing')
+    with app.app_context():
+        db.create_all()
+        yield app
+        db.session.remove()
+        db.drop_all()
+
+
+@pytest.fixture
+def client(app):
+    return app.test_client()
+
+
+def test_user_registration_and_login(client):
+    # Register traveler
+    res = client.post('/auth/register', data={
+        'name': 'Test Traveler',
+        'email': 'traveler_test@example.com',
+        'password': 'password123',
+        'confirm_password': 'password123',
+        'role': 'traveler'
+    }, follow_redirects=True)
+    assert res.status_code == 200
+
+    # Check user in DB
+    user = User.query.filter_by(email='traveler_test@example.com').first()
+    assert user is not None
+    assert user.role == 'traveler'
+    assert user.check_password('password123')
+
+    # Logout
+    res = client.get('/auth/logout', follow_redirects=True)
+    assert res.status_code == 200
+
+    # Login
+    res = client.post('/auth/login', data={
+        'email': 'traveler_test@example.com',
+        'password': 'password123'
+    }, follow_redirects=True)
+    assert res.status_code == 200
+    assert b'Traveler Portal' in res.data or b'Overview' in res.data

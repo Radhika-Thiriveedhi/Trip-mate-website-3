@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Hotel Partner Dashboard – TripMate{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+  <!-- Hotelier Sidebar -->
+  <aside class="dashboard-sidebar">
+    <div class="sidebar-heading">Hotelier Workspace</div>
+    <a href="{{ url_for('hotels.dashboard') }}" class="sidebar-nav-item active">
+      <i class="bi bi-speedometer2"></i> Overview
+    </a>
+    <a href="{{ url_for('hotels.manage_properties') }}" class="sidebar-nav-item">
+      <i class="bi bi-buildings"></i> Properties
+    </a>
+    <a href="{{ url_for('hotels.manage_rooms') }}" class="sidebar-nav-item">
+      <i class="bi bi-door-open"></i> Room Categories
+    </a>
+    <a href="{{ url_for('hotels.reservations') }}" class="sidebar-nav-item">
+      <i class="bi bi-calendar-check"></i> Reservations
+    </a>
+  </aside>
+
+  <!-- Hotelier Content -->
+  <main class="dashboard-content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h2 class="fw-bold mb-1">Accommodation Partner Portal</h2>
+        <p class="text-muted small mb-0">Manage hotel listings, inventory allocations, and guest reservations.</p>
+      </div>
+      <a href="{{ url_for('hotels.manage_properties') }}" class="btn btn-tm-primary btn-tm-sm">
+        <i class="bi bi-plus-lg me-1"></i> Add Property
+      </a>
+    </div>
+
+    <!-- Stats -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-3">
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">Properties</div>
+            <div class="stat-val">{{ metrics.total_properties }}</div>
+          </div>
+          <div class="stat-icon-wrap stat-icon-terracotta"><i class="bi bi-building"></i></div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">Room Types</div>
+            <div class="stat-val">{{ metrics.total_rooms }}</div>
+          </div>
+          <div class="stat-icon-wrap stat-icon-sage"><i class="bi bi-door-open"></i></div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">Reservations</div>
+            <div class="stat-val">{{ metrics.total_reservations }}</div>
+          </div>
+          <div class="stat-icon-wrap stat-icon-amber"><i class="bi bi-calendar-check"></i></div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">Total Revenue</div>
+            <div class="stat-val fs-4">{{ metrics.total_revenue|currency }}</div>
+          </div>
+          <div class="stat-icon-wrap stat-icon-dark"><i class="bi bi-currency-rupee"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Reservations -->
+    <div class="card-tm p-4">
+      <h5 class="fw-bold mb-3">Recent Guest Reservations</h5>
+      {% if metrics.recent_reservations %}
+        <div class="table-responsive">
+          <table class="table-tm">
+            <thead>
+              <tr>
+                <th>Reference</th>
+                <th>Room Type</th>
+                <th>Guest</th>
+                <th>Dates</th>
+                <th>Rooms</th>
+                <th>Total</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for res in metrics.recent_reservations %}
+                <tr>
+                  <td><span class="font-monospace fw-bold" style="color: var(--tm-primary);">{{ res.reservation_reference }}</span></td>
+                  <td>{{ res.room_type.room_name }}</td>
+                  <td>{{ res.traveler.name }}</td>
+                  <td>{{ res.check_in|date_format }} &mdash; {{ res.check_out|date_format }}</td>
+                  <td>{{ res.rooms_count }} room(s)</td>
+                  <td><strong>{{ res.total_amount|currency }}</strong></td>
+                  <td><span class="badge-tm badge-tm-success">{{ res.status }}</span></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-muted small text-center py-4 mb-0">No guest reservations recorded yet.</p>
+      {% endif %}
+    </div>
+  </main>
+</div>
+{% endblock %}

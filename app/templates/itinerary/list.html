@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}My Trips & Itineraries – TripMate{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <span class="badge-tm badge-tm-sage mb-1">Itinerary Studio</span>
+      <h2 class="fw-bold mb-0">My Planned Journeys</h2>
+    </div>
+    <a href="{{ url_for('itinerary.create') }}" class="btn btn-tm-primary btn-tm-sm">
+      <i class="bi bi-calendar-plus me-1"></i> Plan New Trip
+    </a>
+  </div>
+
+  {% if trips %}
+    <div class="row g-4">
+      {% for trip in trips %}
+        <div class="col-md-6 col-lg-4">
+          <div class="card-tm h-100 p-4 d-flex flex-column justify-content-between">
+            <div>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge-tm badge-tm-terracotta">
+                  <i class="bi bi-clock me-1"></i> {{ trip.duration_days }} Days
+                </span>
+                <span class="badge bg-light text-muted border small">{{ trip.status|capitalize }}</span>
+              </div>
+
+              <h4 class="fw-bold mb-1">{{ trip.title }}</h4>
+              {% if trip.destination_rel %}
+                <p class="text-muted small mb-2"><i class="bi bi-geo-alt text-danger me-1"></i> {{ trip.destination_rel.name }}, {{ trip.destination_rel.state }}</p>
+              {% endif %}
+              <div class="small text-muted mb-3"><i class="bi bi-calendar-range me-1"></i> {{ trip.start_date|date_format }} &mdash; {{ trip.end_date|date_format }}</div>
+
+              <!-- Itinerary Progress Bar -->
+              <div class="mb-3">
+                <div class="d-flex justify-content-between small text-muted mb-1">
+                  <span>Itinerary Progress</span>
+                  <strong>{{ trip.completion_percentage }}%</strong>
+                </div>
+                <div class="progress" style="height: 6px;">
+                  <div class="progress-bar" style="width: {{ trip.completion_percentage }}%; background-color: var(--tm-secondary);"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="border-top pt-3 d-flex justify-content-between align-items-center">
+              <div>
+                <small class="text-muted d-block" style="font-size: 0.72rem;">Activities</small>
+                <strong>{{ trip.itineraries.count() }} Planned</strong>
+              </div>
+              <div class="d-flex gap-2">
+                <a href="{{ url_for('itinerary.details', trip_id=trip.id) }}" class="btn btn-tm-primary btn-tm-sm">View Schedule</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card-tm p-5 text-center">
+      <i class="bi bi-calendar-event text-muted display-4"></i>
+      <h5 class="fw-bold mt-3">No planned trips yet</h5>
+      <p class="text-muted small">Design your first personalized daily schedule with our interactive itinerary builder.</p>
+      <a href="{{ url_for('itinerary.create') }}" class="btn btn-tm-primary btn-tm-sm mx-auto">
+        <i class="bi bi-plus-lg me-1"></i> Create Your First Trip
+      </a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

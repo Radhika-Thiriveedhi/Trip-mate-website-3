@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Explore Destinations – TripMate{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <!-- Header & Filters -->
+  <div class="row align-items-center mb-4 g-3">
+    <div class="col-lg-6">
+      <span class="badge-tm badge-tm-terracotta mb-1">Destinations Guide</span>
+      <h2 class="fw-bold mb-0">Discover Extraordinary Places</h2>
+    </div>
+    <div class="col-lg-6">
+      <form method="GET" class="d-flex gap-2 justify-content-lg-end">
+        <input type="text" name="q" class="form-control" placeholder="Search Goa, Manali, Jaipur..." value="{{ search_query or '' }}" style="max-width: 260px;">
+        <select name="category" class="form-select" onchange="this.form.submit()" style="max-width: 170px;">
+          {% for cat in categories %}
+            <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-tm-primary px-3"><i class="bi bi-search"></i></button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Category Nav Pills -->
+  <div class="d-flex flex-wrap gap-2 mb-4 pb-2 border-bottom">
+    {% for cat in categories %}
+      <a href="{{ url_for('destinations.list_destinations', category=cat) }}" class="btn btn-sm {% if selected_category == cat %}btn-tm-primary{% else %}btn-outline-secondary border-0 bg-white{% endif %} rounded-pill px-3 py-1">
+        {{ cat }}
+      </a>
+    {% endfor %}
+  </div>
+
+  <!-- Destination Grid -->
+  {% if destinations %}
+    <div class="row g-4">
+      {% for dest in destinations %}
+        <div class="col-md-6 col-lg-4">
+          <div class="card-tm h-100 d-flex flex-column">
+            <div class="position-relative overflow-hidden">
+              <img src="{{ dest.image or 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=800' }}" alt="{{ dest.name }}" class="dest-card-img">
+              <span class="badge-tm badge-tm-terracotta position-absolute top-0 start-0 m-3 shadow-sm">
+                {{ dest.category }}
+              </span>
+              {% if dest.is_popular %}
+                <span class="badge-tm badge-tm-amber position-absolute top-0 end-0 m-3 shadow-sm">
+                  <i class="bi bi-fire"></i> Popular
+                </span>
+              {% endif %}
+            </div>
+            <div class="p-4 flex-grow-1 d-flex flex-column justify-content-between">
+              <div>
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <h4 class="fw-bold mb-0">{{ dest.name }}</h4>
+                  <div class="star-rating small">
+                    <i class="bi bi-star-fill text-warning"></i>
+                    <span class="text-dark fw-bold ms-1">{{ dest.average_rating }}</span>
+                    <span class="text-muted" style="font-size: 0.75rem;">({{ dest.review_count }})</span>
+                  </div>
+                </div>
+                <p class="text-muted small mb-2"><i class="bi bi-geo-alt text-danger me-1"></i> {{ dest.state }}, {{ dest.country }}</p>
+                <div class="small text-muted mb-3"><i class="bi bi-calendar-event me-1 text-primary"></i> Best time: <strong>{{ dest.best_time_to_visit }}</strong></div>
+                <p class="text-muted small mb-3" style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">
+                  {{ dest.description }}
+                </p>
+              </div>
+
+              <div class="border-top pt-3 d-flex justify-content-between align-items-center">
+                <div>
+                  <small class="text-muted d-block" style="font-size: 0.75rem;">Avg. Est. Budget</small>
+                  <span class="dest-price-tag">{{ dest.estimated_budget|currency }}</span>
+                </div>
+                <a href="{{ url_for('destinations.details', dest_id=dest.id) }}" class="btn btn-tm-outline btn-tm-sm">
+                  View Destination <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="text-center py-5">
+      <i class="bi bi-compass text-muted display-4"></i>
+      <h5 class="fw-bold mt-3">No destinations found</h5>
+      <p class="text-muted small">Try searching another location or category filter.</p>
+      <a href="{{ url_for('destinations.list_destinations') }}" class="btn btn-tm-outline btn-tm-sm">Clear Filters</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

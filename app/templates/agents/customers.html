@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Customers – Travel Agent | TripMate{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="mb-4">
+    <span class="badge-tm badge-tm-amber mb-1">Clientele</span>
+    <h2 class="fw-bold mb-0">Customer Directory</h2>
+  </div>
+
+  {% if customers %}
+    <div class="table-responsive">
+      <table class="table-tm">
+        <thead>
+          <tr>
+            <th>Customer Name</th>
+            <th>Email</th>
+            <th>Contact Phone</th>
+            <th>Total Trips Booked</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in customers %}
+            <tr>
+              <td class="fw-semibold">{{ c.name }}</td>
+              <td>{{ c.email }}</td>
+              <td>{{ c.phone or 'Not provided' }}</td>
+              <td><span class="badge bg-light text-dark border">{{ c.bookings.count() }} Booking(s)</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="card-tm p-5 text-center text-muted">No customers recorded yet.</div>
+  {% endif %}
+</div>
+{% endblock %}

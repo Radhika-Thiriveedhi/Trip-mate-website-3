@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}Agency Dashboard – TripMate{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+  <!-- Agent Sidebar -->
+  <aside class="dashboard-sidebar">
+    <div class="sidebar-heading">Travel Agent Portal</div>
+    <a href="{{ url_for('agents.dashboard') }}" class="sidebar-nav-item active">
+      <i class="bi bi-briefcase"></i> Overview
+    </a>
+    <a href="{{ url_for('agents.packages') }}" class="sidebar-nav-item">
+      <i class="bi bi-box2-heart"></i> Tour Packages
+    </a>
+    <a href="{{ url_for('agents.create_package') }}" class="sidebar-nav-item">
+      <i class="bi bi-plus-circle"></i> Create Package
+    </a>
+    <a href="{{ url_for('agents.bookings') }}" class="sidebar-nav-item">
+      <i class="bi bi-receipt"></i> Booking Requests
+    </a>
+    <a href="{{ url_for('agents.customers') }}" class="sidebar-nav-item">
+      <i class="bi bi-people"></i> Customers
+    </a>
+    <a href="{{ url_for('agents.earnings') }}" class="sidebar-nav-item">
+      <i class="bi bi-graph-up-arrow"></i> Earnings & Reports
+    </a>
+  </aside>
+
+  <!-- Agent Main Content -->
+  <main class="dashboard-content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h2 class="fw-bold mb-1">{{ current_user.company_name or current_user.name }}</h2>
+        <span class="badge bg-success-subtle text-success border small"><i class="bi bi-patch-check-fill me-1"></i> Verified Tour Operator</span>
+      </div>
+      <a href="{{ url_for('agents.create_package') }}" class="btn btn-tm-primary btn-tm-sm">
+        <i class="bi bi-plus-lg me-1"></i> Publish New Package
+      </a>
+    </div>
+
+    <!-- Agent Stat Cards -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-3">
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">Active Packages</div>
+            <div class="stat-val">{{ metrics.total_packages }}</div>
+          </div>
+          <div class="stat-icon-wrap stat-icon-terracotta">
+            <i class="bi bi-box2"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">Total Bookings</div>
+            <div class="stat-val">{{ metrics.total_bookings }}</div>
+          </div>
+          <div class="stat-icon-wrap stat-icon-sage">
+            <i class="bi bi-ticket-perforated"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">Confirmed Trips</div>
+            <div class="stat-val">{{ metrics.confirmed_bookings }}</div>
+          </div>
+          <div class="stat-icon-wrap stat-icon-amber">
+            <i class="bi bi-check2-circle"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">Gross Revenue</div>
+            <div class="stat-val fs-4">{{ metrics.total_earnings|currency }}</div>
+          </div>
+          <div class="stat-icon-wrap stat-icon-dark">
+            <i class="bi bi-cash-stack"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Bookings Table -->
+    <div class="card-tm p-4 mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">Recent Customer Bookings</h5>
+        <a href="{{ url_for('agents.bookings') }}" class="small fw-semibold">View All</a>
+      </div>
+
+      {% if metrics.recent_bookings %}
+        <div class="table-responsive">
+          <table class="table-tm">
+            <thead>
+              <tr>
+                <th>Booking Ref</th>
+                <th>Package</th>
+                <th>Traveler</th>
+                <th>Date</th>
+                <th>Amount</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for b in metrics.recent_bookings %}
+                <tr>
+                  <td><span class="font-monospace fw-bold" style="color: var(--tm-primary);">{{ b.booking_reference }}</span></td>
+                  <td>{{ b.package.title }}</td>
+                  <td>{{ b.traveler.name }} ({{ b.travelers_count }} guests)</td>
+                  <td>{{ b.travel_date|date_format }}</td>
+                  <td><strong>{{ b.total_amount|currency }}</strong></td>
+                  <td>
+                    {% if b.status == 'Confirmed' %}
+                      <span class="badge-tm badge-tm-success">Confirmed</span>
+                    {% elif b.status == 'Cancelled' %}
+                      <span class="badge-tm badge-tm-danger">Cancelled</span>
+                    {% else %}
+                      <span class="badge-tm badge-tm-amber">{{ b.status }}</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-muted small text-center py-4 mb-0">No booking requests received yet. Publish attractive packages to start receiving bookings!</p>
+      {% endif %}
+    </div>
+  </main>
+</div>
+{% endblock %}

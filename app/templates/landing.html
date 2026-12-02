@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+
+{% block title %}TripMate – Smart Travel Planning & Booking Platform{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <span class="hero-tagline"><i class="bi bi-stars me-1"></i> Beyond Ordinary Itineraries</span>
+        <h1 class="hero-title">
+          Explore the World with <span>Effortless</span> Precision & Warmth.
+        </h1>
+        <p class="hero-subtitle">
+          Say goodbye to juggling dozens of tabs and messy spreadsheets. TripMate centralizes hand-crafted packages, day-wise itineraries, verified boutique stays, and real-time expense budgets in one unified ecosystem.
+        </p>
+
+        <!-- Search Bar -->
+        <div class="hero-search-box mb-4">
+          <form action="{{ url_for('destinations.list_destinations') }}" method="GET" class="row g-2 align-items-center">
+            <div class="col-md-5">
+              <div class="input-group">
+                <span class="input-group-text bg-transparent border-0 text-muted"><i class="bi bi-search"></i></span>
+                <input type="text" name="q" class="form-control border-0 ps-0 shadow-none" placeholder="Where do you want to explore? (e.g. Goa, Manali, Kerala)">
+              </div>
+            </div>
+            <div class="col-md-4">
+              <select name="category" class="form-select border-0 shadow-none text-muted">
+                <option value="All">All Categories</option>
+                <option value="Beach">Beach Tourism</option>
+                <option value="Mountain">Mountain & Adventure</option>
+                <option value="Heritage">Heritage & Culture</option>
+                <option value="Nature">Nature & Backwaters</option>
+                <option value="Hill Station">Hill Stations</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <button type="submit" class="btn btn-tm-primary w-100 py-2">Find Trips</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Category Pills -->
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+          <small class="text-muted fw-semibold me-1">Popular:</small>
+          <a href="{{ url_for('destinations.list_destinations', category='Beach') }}" class="badge-tm badge-tm-terracotta">Beach</a>
+          <a href="{{ url_for('destinations.list_destinations', category='Mountain') }}" class="badge-tm badge-tm-sage">Mountain</a>
+          <a href="{{ url_for('destinations.list_destinations', category='Nature') }}" class="badge-tm badge-tm-amber">Backwaters</a>
+          <a href="{{ url_for('destinations.list_destinations', category='Heritage') }}" class="badge-tm badge-tm-terracotta">Heritage</a>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="hero-image-wrapper">
+          <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1000&auto=format&fit=crop&q=80" alt="Travel Destination" class="hero-main-img">
+          
+          <!-- Floating Feature Stat Card -->
+          <div class="hero-floating-card">
+            <div class="floating-icon">
+              <i class="bi bi-luggage-fill"></i>
+            </div>
+            <div>
+              <div class="fw-bold fs-5 text-dark">100% Verified</div>
+              <small class="text-muted">Direct operator bookings & zero hidden markups</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 Key Ecosystem Capabilities -->
+<section class="py-5" style="background-color: #FFFFFF;">
+  <div class="container py-4">
+    <div class="text-center max-w-700 mx-auto mb-5">
+      <span class="badge-tm badge-tm-sage mb-2">Designed for the Modern Traveler</span>
+      <h2 class="fw-bold">Why TripMate Stands Apart</h2>
+      <p class="text-muted">A cohesive four-sided travel operating system connecting customers, agencies, and accommodations seamlessly.</p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3">
+        <div class="feature-box">
+          <div class="feature-icon-wrap">
+            <i class="bi bi-box2-heart"></i>
+          </div>
+          <h5 class="fw-bold mb-2">Handcrafted Packages</h5>
+          <p class="text-muted small mb-0">Tour packages designed by accredited travel agents with transparent inclusions, cabs, meals, and scheduled activities.</p>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-3">
+        <div class="feature-box">
+          <div class="feature-icon-wrap" style="background: var(--tm-secondary-light); color: var(--tm-secondary);">
+            <i class="bi bi-calendar2-range"></i>
+          </div>
+          <h5 class="fw-bold mb-2">Day-by-Day Itineraries</h5>
+          <p class="text-muted small mb-0">Build, rearrange, and track your trip activities hour-by-hour with progress checkboxes and location notes.</p>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-3">
+        <div class="feature-box">
+          <div class="feature-icon-wrap" style="background: var(--tm-accent-light); color: var(--tm-accent);">
+            <i class="bi bi-wallet2"></i>
+          </div>
+          <h5 class="fw-bold mb-2">Live Expense Budgets</h5>
+          <p class="text-muted small mb-0">Set an estimated budget and log hotel, food, transport, and leisure expenses with live category variance graphs.</p>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-3">
+        <div class="feature-box">
+          <div class="feature-icon-wrap">
+            <i class="bi bi-buildings"></i>
+          </div>
+          <h5 class="fw-bold mb-2">Partner Dashboards</h5>
+          <p class="text-muted small mb-0">Dedicated workspaces for travel agents and hotel partners to manage capacities, bookings, rooms, and earnings.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Destinations Section -->
+<section class="py-5">
+  <div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-end mb-4">
+      <div>
+        <span class="badge-tm badge-tm-terracotta mb-2">Curated Destinations</span>
+        <h2 class="fw-bold mb-0">Top Destinations for Your Next Adventure</h2>
+      </div>
+      <a href="{{ url_for('destinations.list_destinations') }}" class="btn btn-tm-outline btn-tm-sm mt-3 mt-md-0">
+        View All Destinations <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+
+    <div class="row g-4">
+      {% for dest in destinations %}
+        <div class="col-md-6 col-lg-4">
+          <div class="card-tm h-100 d-flex flex-column">
+            <div class="position-relative overflow-hidden">
+              <img src="{{ dest.image or 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=800' }}" alt="{{ dest.name }}" class="dest-card-img">
+              <span class="badge-tm badge-tm-terracotta position-absolute top-0 start-0 m-3 shadow-sm">
+                {{ dest.category }}
+              </span>
+            </div>
+            <div class="p-4 flex-grow-1 d-flex flex-column justify-content-between">
+              <div>
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <h5 class="fw-bold mb-0">{{ dest.name }}</h5>
+                  <div class="star-rating small">
+                    <i class="bi bi-star-fill text-warning"></i>
+                    <span class="text-dark fw-bold ms-1">{{ dest.average_rating }}</span>
+                  </div>
+                </div>
+                <p class="text-muted small mb-3"><i class="bi bi-geo-alt me-1 text-danger"></i> {{ dest.state }}, {{ dest.country }}</p>
+                <p class="text-muted small mb-3" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                  {{ dest.description }}
+                </p>
+              </div>
+
+              <div class="border-top pt-3 d-flex justify-content-between align-items-center">
+                <div>
+                  <small class="text-muted d-block" style="font-size: 0.75rem;">Est. Budget</small>
+                  <span class="dest-price-tag">{{ dest.estimated_budget|currency }}</span>
+                </div>
+                <a href="{{ url_for('destinations.details', dest_id=dest.id) }}" class="btn btn-tm-outline btn-tm-sm">
+                  Explore <i class="bi bi-chevron-right ms-1"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Featured Travel Packages Section -->
+<section class="py-5" style="background-color: #FFFFFF;">
+  <div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-end mb-4">
+      <div>
+        <span class="badge-tm badge-tm-sage mb-2">Complete Tour Packages</span>
+        <h2 class="fw-bold mb-0">Popular Holiday Packages</h2>
+      </div>
+      <a href="{{ url_for('packages.list_packages') }}" class="btn btn-tm-outline btn-tm-sm mt-3 mt-md-0">
+        Browse All Packages <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+
+    <div class="row g-4">
+      {% for pkg in packages %}
+        <div class="col-md-6 col-lg-4">
+          <div class="card-tm h-100 d-flex flex-column">
+            <div class="position-relative overflow-hidden">
+              <img src="{{ pkg.image or 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=800' }}" alt="{{ pkg.title }}" class="dest-card-img">
+              <span class="package-duration-badge">
+                <i class="bi bi-clock me-1"></i> {{ pkg.duration_display }}
+              </span>
+            </div>
+            <div class="p-4 flex-grow-1 d-flex flex-column justify-content-between">
+              <div>
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <span class="badge-tm badge-tm-amber" style="font-size: 0.72rem;">{{ pkg.destination.name }}</span>
+                  <span class="text-success small fw-semibold"><i class="bi bi-people me-1"></i> {{ pkg.remaining_capacity }} spots left</span>
+                </div>
+                <h5 class="fw-bold my-2">{{ pkg.title }}</h5>
+                
+                <!-- Package quick features -->
+                <div class="d-flex flex-wrap gap-2 my-3">
+                  <span class="badge bg-light text-dark border small"><i class="bi bi-building me-1"></i> {{ pkg.accommodation_type }}</span>
+                  <span class="badge bg-light text-dark border small"><i class="bi bi-car-front me-1"></i> {{ pkg.transportation_type }}</span>
+                  <span class="badge bg-light text-dark border small"><i class="bi bi-cup-hot me-1"></i> {{ pkg.meal_info }}</span>
+                </div>
+              </div>
+
+              <div class="border-top pt-3 d-flex justify-content-between align-items-center">
+                <div>
+                  <small class="text-muted d-block" style="font-size: 0.75rem;">Price per person</small>
+                  <span class="dest-price-tag">{{ pkg.price|currency }}</span>
+                </div>
+                <div class="d-flex gap-2">
+                  <a href="{{ url_for('packages.details', package_id=pkg.id) }}" class="btn btn-tm-outline btn-tm-sm">Details</a>
+                  <a href="{{ url_for('packages.booking_form', package_id=pkg.id) }}" class="btn btn-tm-primary btn-tm-sm">Book</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Call to Action Banner -->
+<section class="py-5" style="background: linear-gradient(135deg, var(--tm-dark), #263238); color: white;">
+  <div class="container py-4 text-center">
+    <div class="max-w-700 mx-auto">
+      <span class="badge bg-warning text-dark fw-bold mb-3 px-3 py-1">Ready to Embark?</span>
+      <h2 class="text-white display-6 fw-bold mb-3">Turn Wanderlust Into Structured Memories</h2>
+      <p class="text-white-50 mb-4">
+        Join thousands of travelers who plan trips, coordinate schedules, and manage realistic travel budgets with TripMate.
+      </p>
+      <div class="d-flex justify-content-center gap-3">
+        <a href="{{ url_for('itinerary.create') }}" class="btn btn-tm-primary py-2 px-4">Create Your Free Itinerary</a>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-outline-light py-2 px-4 rounded-3">Sign Up Free</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
