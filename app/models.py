@@ -439,6 +439,10 @@ class TransportOption(db.Model):
     # Relationships
     bookings = db.relationship('TransportBooking', backref='transport', lazy='dynamic')
 
+    @property
+    def is_full(self):
+        return self.remaining_seats <= 0
+
     def __repr__(self):
         return f'<TransportOption {self.type}: {self.source} -> {self.destination}>'
 
