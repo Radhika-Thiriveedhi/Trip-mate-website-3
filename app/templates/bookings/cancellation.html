@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Cancel Booking {{ booking.booking_reference }} – TripMate{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-6">
+      <div class="card-tm p-4 p-md-5">
+        <span class="badge-tm badge-tm-danger mb-2">Cancellation Request</span>
+        <h3 class="fw-bold mb-2">Cancel Booking {{ booking.booking_reference }}</h3>
+        <p class="text-muted small mb-4">Package: <strong>{{ booking.package.title }}</strong></p>
+        <div class="p-3 bg-light rounded-3 border mb-4 small">
+          <div class="d-flex justify-content-between mb-1"><span>Amount Paid:</span><strong>{{ booking.total_amount|currency }}</strong></div>
+          <div class="d-flex justify-content-between"><span>Refundable Amount (90% Policy):</span><strong class="text-success">{{ (booking.total_amount * 0.90)|currency }}</strong></div>
+        </div>
+        <form method="POST">
+          <div class="mb-4">
+            <label class="form-label small fw-semibold">Reason for Cancellation</label>
+            <textarea name="reason" class="form-control" rows="3" required placeholder="Tell us why you are cancelling..."></textarea>
+          </div>
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger flex-grow-1">Confirm Cancellation</button>
+            <a href="{{ url_for('bookings.details', booking_id=booking.id) }}" class="btn btn-tm-outline">Keep Booking</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

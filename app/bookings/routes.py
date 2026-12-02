@@ -48,9 +48,15 @@ def confirmation(booking_id):
     return render_template('bookings/confirmation.html', booking=booking)
 
 
-@bookings_bp.route('/<int:booking_id>/cancel', methods=['POST'])
+@bookings_bp.route('/<int:booking_id>/cancel', methods=['GET', 'POST'])
 @login_required
 def cancel(booking_id):
+    if request.method == 'GET':
+        booking = db.get_or_404(Booking, booking_id)
+        if booking.traveler_id != current_user.id:
+            flash('Unauthorized.', 'danger')
+            return redirect(url_for('bookings.list_bookings'))
+        return render_template('bookings/cancellation.html', booking=booking)
     reason = request.form.get('reason', '').strip()
     success, err = BookingService.cancel_booking(booking_id, current_user.id, reason)
     if err:
