@@ -286,6 +286,10 @@ class Booking(db.Model):
     def is_cancellable(self):
         return self.status in ['Pending', 'Confirmed']
 
+    @property
+    def refundable_estimate(self):
+        return round(self.total_amount * 0.90, 2)
+
     def __repr__(self):
         return f'<Booking {self.booking_reference} ({self.status})>'
 
