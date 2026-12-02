@@ -110,6 +110,10 @@ class Destination(db.Model):
     def review_count(self):
         return self.reviews.count()
 
+    @property
+    def full_location(self):
+        return f"{self.name}, {self.state}, {self.country}"
+
     def __repr__(self):
         return f'<Destination {self.name}, {self.state}>'
 
