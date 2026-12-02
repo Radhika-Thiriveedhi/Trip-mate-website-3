@@ -11,6 +11,7 @@ def load_user(user_id):
 
 
 class User(UserMixin, db.Model):
+    """Core user account supporting traveler, agent, hotel, and admin roles."""
     __tablename__ = 'users'
 
     id = db.Column(db.Integer, primary_key=True)
