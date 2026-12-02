@@ -135,6 +135,7 @@ class DestinationPlace(db.Model):
 
 
 class TravelPackage(db.Model):
+    """Tour package created by a travel agent for a destination."""
     __tablename__ = 'travel_packages'
 
     id = db.Column(db.Integer, primary_key=True)
@@ -178,6 +179,7 @@ class TravelPackage(db.Model):
 
 
 class PackageInclusion(db.Model):
+    """Inclusion or exclusion line item on a travel package."""
     __tablename__ = 'package_inclusions'
 
     id = db.Column(db.Integer, primary_key=True)
