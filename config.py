@@ -5,6 +5,7 @@ basedir = os.path.abspath(os.path.dirname(__file__))
 
 
 class Config:
+    """Base configuration shared across all TripMate environments."""
     SECRET_KEY = os.environ.get('SECRET_KEY') or 'tripmate-secure-secret-key-2026-production-ready'
     SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL') or \
         'sqlite:///' + os.path.join(basedir, 'instance', 'tripmate.db')
