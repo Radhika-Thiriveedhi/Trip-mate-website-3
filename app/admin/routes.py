@@ -124,3 +124,29 @@ def bookings():
 def analytics():
     metrics = ReportService.get_admin_metrics()
     return render_template('admin/analytics.html', metrics=metrics)
+
+
+@admin_bp.route('/transportation', methods=['GET', 'POST'])
+@login_required
+@admin_required
+def transportation():
+    if request.method == 'POST':
+        opt = TransportOption(
+            provider_name=request.form.get('provider_name', '').strip(),
+            type=request.form.get('type', 'Bus'),
+            source=request.form.get('source', '').strip(),
+            destination=request.form.get('destination', '').strip(),
+            price=float(request.form.get('price', 500.0)),
+            capacity=int(request.form.get('capacity', 40)),
+            remaining_seats=int(request.form.get('capacity', 40)),
+            schedule=request.form.get('schedule', 'Daily 08:00 AM').strip(),
+            duration_estimate=request.form.get('duration_estimate', '4 Hours').strip(),
+            is_active=True
+        )
+        db.session.add(opt)
+        db.session.commit()
+        flash('Transport option added successfully!', 'success')
+        return redirect(url_for('admin.transportation'))
+
+    options = TransportOption.query.order_by(TransportOption.id.desc()).all()
+    return render_template('admin/transportation.html', options=options)
