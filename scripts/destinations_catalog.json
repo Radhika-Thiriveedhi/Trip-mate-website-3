@@ -1,0 +1,48 @@
+[
+  {
+    "name": "Coorg",
+    "state": "Karnataka",
+    "country": "India",
+    "category": "Nature",
+    "best_time_to_visit": "October - March",
+    "estimated_budget": 14500.0,
+    "image": "https://images.unsplash.com/photo-1593693397690-362cb9666fc2?w=1000&auto=format&fit=crop&q=80",
+    "description": "Misty coffee plantations, Abbey Falls, Dubare Elephant Camp, and Kodava heritage.",
+    "is_popular": false,
+    "is_recommended": true,
+    "places": [
+      {
+        "place_name": "Abbey Falls",
+        "description": "Scenic waterfall nestled within private coffee estates.",
+        "timing": "9:00 AM - 5:00 PM",
+        "entry_fee": 20.0
+      },
+      {
+        "place_name": "Raja's Seat",
+        "description": "Hilltop garden offering panoramic sunset views over Coorg valleys.",
+        "timing": "5:30 AM - 8:00 PM",
+        "entry_fee": 10.0
+      }
+    ]
+  },
+  {
+    "name": "Udaipur",
+    "state": "Rajasthan",
+    "country": "India",
+    "category": "Heritage",
+    "best_time_to_visit": "September - March",
+    "estimated_budget": 19000.0,
+    "image": "https://images.unsplash.com/photo-1595658658481-d53d3f999875?w=1000&auto=format&fit=crop&q=80",
+    "description": "The City of Lakes with floating marble palaces, Lake Pichola sunset cruises, and royal courtyards.",
+    "is_popular": true,
+    "is_recommended": true,
+    "places": [
+      {
+        "place_name": "City Palace Udaipur",
+        "description": "Grand complex overlooking Lake Pichola.",
+        "timing": "9:30 AM - 5:30 PM",
+        "entry_fee": 300.0
+      }
+    ]
+  }
+]
