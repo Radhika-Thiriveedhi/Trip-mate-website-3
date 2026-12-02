@@ -506,6 +506,7 @@ class Expense(db.Model):
 
 
 class Review(db.Model):
+    """Customer rating and written review for destinations, packages, or hotels."""
     __tablename__ = 'reviews'
 
     id = db.Column(db.Integer, primary_key=True)
@@ -518,11 +519,16 @@ class Review(db.Model):
     is_verified = db.Column(db.Boolean, default=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
+    @property
+    def star_range(self):
+        return range(max(min(self.rating or 5, 5), 1))
+
     def __repr__(self):
         return f'<Review by User {self.traveler_id}: {self.rating} stars>'
 
 
 class Favorite(db.Model):
+    """Saved destination or package in a traveler wishlist."""
     __tablename__ = 'favorites'
 
     id = db.Column(db.Integer, primary_key=True)
@@ -536,6 +542,7 @@ class Favorite(db.Model):
 
 
 class Notification(db.Model):
+    """In-app notification alert for platform events."""
     __tablename__ = 'notifications'
 
     id = db.Column(db.Integer, primary_key=True)
@@ -552,6 +559,7 @@ class Notification(db.Model):
 
 
 class Cancellation(db.Model):
+    """Cancellation audit and refund record."""
     __tablename__ = 'cancellations'
 
     id = db.Column(db.Integer, primary_key=True)
