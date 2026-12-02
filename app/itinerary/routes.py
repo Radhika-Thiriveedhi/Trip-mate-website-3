@@ -180,3 +180,35 @@ def edit(trip_id):
         return redirect(url_for('itinerary.details', trip_id=trip.id))
 
     return render_template('itinerary/edit.html', trip=trip, destinations=destinations)
+
+
+@itinerary_bp.route('/activity/<int:item_id>/delete', methods=['POST'])
+@login_required
+def delete_activity(item_id):
+    item = db.get_or_404(Itinerary, item_id)
+    if item.trip.traveler_id != current_user.id and not current_user.is_admin:
+        flash('Unauthorized.', 'danger')
+        return redirect(url_for('itinerary.list_trips'))
+    trip_id = item.trip_id
+    db.session.delete(item)
+    db.session.commit()
+    flash('Activity removed from itinerary.', 'info')
+    return redirect(url_for('itinerary.details', trip_id=trip_id))
+
+
+@itinerary_bp.route('/activity/<int:item_id>/edit', methods=['POST'])
+@login_required
+def edit_activity(item_id):
+    item = db.get_or_404(Itinerary, item_id)
+    if item.trip.traveler_id != current_user.id and not current_user.is_admin:
+        flash('Unauthorized.', 'danger')
+        return redirect(url_for('itinerary.list_trips'))
+    activity = request.form.get('activity', '').strip()
+    if activity:
+        item.activity = activity
+    item.location = request.form.get('location', item.location or '').strip()
+    item.start_time = request.form.get('start_time', item.start_time or '09:00 AM').strip()
+    item.notes = request.form.get('notes', item.notes or '').strip()
+    db.session.commit()
+    flash('Activity updated.', 'success')
+    return redirect(url_for('itinerary.details', trip_id=item.trip_id))

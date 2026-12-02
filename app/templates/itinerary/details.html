@@ -100,7 +100,7 @@
                 <div class="timeline-item" id="activity-row-{{ act.id }}">
                   <div class="timeline-bullet {% if act.is_completed %}completed{% endif %}"></div>
                   <div class="d-flex align-items-start justify-content-between">
-                    <div>
+                    <div class="flex-grow-1">
                       <div class="d-flex align-items-center gap-2">
                         <input type="checkbox" class="form-check-input mt-0" {% if act.is_completed %}checked{% endif %} onchange="toggleActivity('{{ act.id }}', this)">
                         <span class="badge bg-light text-dark border small">{{ act.start_time or 'Anytime' }}</span>
@@ -115,6 +115,9 @@
                         <div class="small text-muted ms-4 mt-1 fst-italic"><i class="bi bi-sticky me-1"></i> {{ act.notes }}</div>
                       {% endif %}
                     </div>
+                    <form action="{{ url_for('itinerary.delete_activity', item_id=act.id) }}" method="POST" class="ms-2">
+                      <button type="submit" class="btn btn-sm btn-link text-danger p-0" title="Remove activity"><i class="bi bi-trash"></i></button>
+                    </form>
                   </div>
                 </div>
               {% endfor %}
