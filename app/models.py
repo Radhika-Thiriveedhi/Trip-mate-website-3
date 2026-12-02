@@ -519,6 +519,10 @@ class Review(db.Model):
     is_verified = db.Column(db.Boolean, default=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
+    @property
+    def star_range(self):
+        return range(max(min(self.rating or 5, 5), 1))
+
     def __repr__(self):
         return f'<Review by User {self.traveler_id}: {self.rating} stars>'
 
