@@ -419,6 +419,7 @@ class HotelReservation(db.Model):
 
 
 class TransportOption(db.Model):
+    """Intercity transit listing (cab, bus, train, or flight)."""
     __tablename__ = 'transport_options'
 
     id = db.Column(db.Integer, primary_key=True)
@@ -438,11 +439,16 @@ class TransportOption(db.Model):
     # Relationships
     bookings = db.relationship('TransportBooking', backref='transport', lazy='dynamic')
 
+    @property
+    def is_full(self):
+        return self.remaining_seats <= 0
+
     def __repr__(self):
         return f'<TransportOption {self.type}: {self.source} -> {self.destination}>'
 
 
 class TransportBooking(db.Model):
+    """Traveler seat reservation on a transport schedule."""
     __tablename__ = 'transport_bookings'
 
     id = db.Column(db.Integer, primary_key=True)
@@ -460,6 +466,7 @@ class TransportBooking(db.Model):
 
 
 class TripBudget(db.Model):
+    """Target budget configured for a traveler trip."""
     __tablename__ = 'trip_budgets'
 
     id = db.Column(db.Integer, primary_key=True)
@@ -483,6 +490,7 @@ class TripBudget(db.Model):
 
 
 class Expense(db.Model):
+    """Individual expense entry logged under a trip."""
     __tablename__ = 'expenses'
 
     id = db.Column(db.Integer, primary_key=True)
