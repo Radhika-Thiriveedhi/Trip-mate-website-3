@@ -222,3 +222,31 @@ def settings():
         flash('Hotel partner settings updated!', 'success')
         return redirect(url_for('hotels.settings'))
     return render_template('hotels/settings.html')
+
+
+@hotels_bp.route('/reservations/<int:reservation_id>/cancel', methods=['POST'])
+@login_required
+def cancel_reservation(reservation_id):
+    reason = request.form.get('reason', 'Traveler cancelled reservation').strip()
+    ok, err = AvailabilityService.cancel_hotel_reservation(reservation_id, current_user.id, reason)
+    if err:
+        flash(err, 'danger')
+    else:
+        flash('Hotel reservation cancelled and refund initiated.', 'info')
+    return redirect(url_for('traveler.hotel_reservations'))
+
+
+@hotels_bp.route('/reservations/<int:reservation_id>/status', methods=['POST'])
+@login_required
+@hotel_required
+def update_reservation_status(reservation_id):
+    res = db.get_or_404(HotelReservation, reservation_id)
+    if res.room_type.hotel.partner_id != current_user.id:
+        flash('Unauthorized.', 'danger')
+        return redirect(url_for('hotels.reservations'))
+    new_status = request.form.get('status')
+    if new_status in ['Confirmed', 'Completed', 'Cancelled']:
+        res.status = new_status
+        db.session.commit()
+        flash(f'Reservation {res.reservation_reference} marked as {new_status}.', 'success')
+    return redirect(url_for('hotels.reservations'))
