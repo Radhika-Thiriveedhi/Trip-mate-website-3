@@ -43,7 +43,7 @@ def list_packages():
 
 @packages_bp.route('/<int:package_id>')
 def details(package_id):
-    package = TravelPackage.query.get_or_404(package_id)
+    package = db.get_or_404(TravelPackage, package_id)
     reviews = package.reviews.order_by(Review.created_at.desc()).all()
     inclusions = package.inclusions.filter_by(type='inclusion').all()
     exclusions = package.inclusions.filter_by(type='exclusion').all()
@@ -60,7 +60,7 @@ def details(package_id):
 @packages_bp.route('/<int:package_id>/book', methods=['GET', 'POST'])
 @login_required
 def booking_form(package_id):
-    package = TravelPackage.query.get_or_404(package_id)
+    package = db.get_or_404(TravelPackage, package_id)
 
     if not package.is_available:
         flash('This travel package is currently sold out or inactive.', 'warning')

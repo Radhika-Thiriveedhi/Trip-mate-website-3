@@ -34,7 +34,7 @@ def users():
 @login_required
 @admin_required
 def toggle_user_status(user_id):
-    user = User.query.get_or_404(user_id)
+    user = db.get_or_404(User, user_id)
     if user.id == current_user.id:
         flash('You cannot deactivate your own administrative account.', 'warning')
         return redirect(url_for('admin.users'))

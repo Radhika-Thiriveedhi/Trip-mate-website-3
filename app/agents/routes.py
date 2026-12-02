@@ -94,7 +94,7 @@ def create_package():
 @login_required
 @agent_required
 def edit_package(package_id):
-    pkg = TravelPackage.query.get_or_404(package_id)
+    pkg = db.get_or_404(TravelPackage, package_id)
     if pkg.agent_id != current_user.id and not current_user.is_admin:
         flash('Unauthorized.', 'danger')
         return redirect(url_for('agents.packages'))
@@ -135,7 +135,7 @@ def bookings():
 @login_required
 @agent_required
 def update_booking_status(booking_id):
-    booking = Booking.query.get_or_404(booking_id)
+    booking = db.get_or_404(Booking, booking_id)
     if booking.package.agent_id != current_user.id and not current_user.is_admin:
         flash('Unauthorized.', 'danger')
         return redirect(url_for('agents.bookings'))

@@ -35,7 +35,7 @@ def list_destinations():
 
 @destinations_bp.route('/<int:dest_id>')
 def details(dest_id):
-    destination = Destination.query.get_or_404(dest_id)
+    destination = db.get_or_404(Destination, dest_id)
     packages = destination.packages.filter_by(is_active=True).all()
     places = destination.places.all()
     reviews = destination.reviews.order_by(Review.created_at.desc()).all()
@@ -57,7 +57,7 @@ def details(dest_id):
 @destinations_bp.route('/<int:dest_id>/favorite', methods=['POST'])
 @login_required
 def toggle_favorite(dest_id):
-    destination = Destination.query.get_or_404(dest_id)
+    destination = db.get_or_404(Destination, dest_id)
     fav = Favorite.query.filter_by(traveler_id=current_user.id, destination_id=destination.id).first()
     if fav:
         db.session.delete(fav)

@@ -77,7 +77,7 @@ def add_expense(trip_id):
 @budget_bp.route('/expenses/<int:expense_id>/delete', methods=['POST'])
 @login_required
 def delete_expense(expense_id):
-    expense = Expense.query.get_or_404(expense_id)
+    expense = db.get_or_404(Expense, expense_id)
     if expense.trip.traveler_id != current_user.id:
         flash('Unauthorized.', 'danger')
         return redirect(url_for('budget.dashboard'))
