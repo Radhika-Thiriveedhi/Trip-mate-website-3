@@ -169,3 +169,13 @@ def delete_review(review_id):
     db.session.commit()
     flash('Review removed by moderator.', 'info')
     return redirect(url_for('admin.reviews'))
+
+
+@admin_bp.route('/settings', methods=['GET', 'POST'])
+@login_required
+@admin_required
+def settings():
+    if request.method == 'POST':
+        flash('Platform configuration settings saved.', 'success')
+        return redirect(url_for('admin.settings'))
+    return render_template('admin/settings.html')

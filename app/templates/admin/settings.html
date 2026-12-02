@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Platform Settings – Admin | TripMate{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <div class="card-tm p-4 p-md-5">
+        <span class="badge-tm badge-tm-sage mb-2">Configuration</span>
+        <h3 class="fw-bold mb-3">Platform Settings</h3>
+        <form method="POST">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Platform Name</label>
+            <input type="text" class="form-control" value="TripMate – Smart Travel Planning & Booking Platform">
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Default Cancellation Refund (%)</label>
+            <input type="number" class="form-control" value="90" min="0" max="100">
+          </div>
+          <div class="mb-4">
+            <label class="form-label small fw-semibold">Support Contact Email</label>
+            <input type="email" class="form-control" value="support@tripmate.io">
+          </div>
+          <button type="submit" class="btn btn-tm-primary w-100 py-2">Save Platform Settings</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
