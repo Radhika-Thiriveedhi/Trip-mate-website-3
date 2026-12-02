@@ -173,3 +173,37 @@ def customers():
 def earnings():
     metrics = ReportService.get_agent_metrics(current_user.id)
     return render_template('agents/earnings.html', metrics=metrics)
+
+
+@agents_bp.route('/availability')
+@login_required
+@agent_required
+def availability():
+    agent_packages = TravelPackage.query.filter_by(agent_id=current_user.id).all()
+    return render_template('agents/availability.html', packages=agent_packages)
+
+
+@agents_bp.route('/reports')
+@login_required
+@agent_required
+def reports():
+    metrics = ReportService.get_agent_metrics(current_user.id)
+    return render_template('agents/reports.html', metrics=metrics)
+
+
+@agents_bp.route('/profile', methods=['GET', 'POST'])
+@login_required
+@agent_required
+def profile():
+    if request.method == 'POST':
+        company = request.form.get('company_name', '').strip()
+        phone = request.form.get('phone', '').strip()
+        bio = request.form.get('bio', '').strip()
+        if company:
+            current_user.company_name = company
+        current_user.phone = phone
+        current_user.bio = bio
+        db.session.commit()
+        flash('Agency profile updated!', 'success')
+        return redirect(url_for('agents.profile'))
+    return render_template('agents/profile.html')
