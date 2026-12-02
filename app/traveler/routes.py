@@ -86,3 +86,11 @@ def profile():
 @login_required
 def settings():
     return render_template('traveler/settings.html')
+
+
+@traveler_bp.route('/transport')
+@login_required
+@traveler_required
+def transport_bookings():
+    bookings = TransportBooking.query.filter_by(traveler_id=current_user.id).order_by(TransportBooking.created_at.desc()).all()
+    return render_template('traveler/transport.html', bookings=bookings)
