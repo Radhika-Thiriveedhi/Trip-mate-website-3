@@ -10,7 +10,7 @@ class AvailabilityService:
         Checks if the room type has sufficient inventory for the requested date window.
         A room cannot be booked if overlapping confirmed reservations consume all inventory.
         """
-        room = RoomType.query.get(room_type_id)
+        room = db.session.get(RoomType, room_type_id)
         if not room:
             return False, "Room type not found."
 
@@ -34,7 +34,7 @@ class AvailabilityService:
         """
         Validates overlap and reserves hotel room with server-side price calculation.
         """
-        room = RoomType.query.get(room_type_id)
+        room = db.session.get(RoomType, room_type_id)
         if not room:
             return None, "Room type does not exist."
 
@@ -95,7 +95,7 @@ class AvailabilityService:
     @staticmethod
     def cancel_hotel_reservation(reservation_id, traveler_id, reason):
         """Cancels a hotel reservation."""
-        res = HotelReservation.query.get(reservation_id)
+        res = db.session.get(HotelReservation, reservation_id)
         if not res or res.traveler_id != traveler_id:
             return False, "Reservation not found or unauthorized."
 

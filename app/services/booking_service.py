@@ -11,7 +11,7 @@ class BookingService:
         Creates a package booking with server-side capacity check and price calculation.
         travelers_data is a list of dicts: [{'name': '...', 'age': 28, 'gender': 'Male', 'phone': '...'}]
         """
-        package = TravelPackage.query.get(package_id)
+        package = db.session.get(TravelPackage, package_id)
         if not package or not package.is_active:
             return None, "Selected travel package is unavailable."
 
@@ -87,7 +87,7 @@ class BookingService:
         """
         Cancels a booking, updates cancellation record, and restores package capacity.
         """
-        booking = Booking.query.get(booking_id)
+        booking = db.session.get(Booking, booking_id)
         if not booking:
             return False, "Booking not found."
 

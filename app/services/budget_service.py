@@ -29,7 +29,7 @@ class BudgetService:
     @staticmethod
     def get_trip_budget_summary(trip_id):
         """Calculates breakdown by category, remaining budget, and percent spent."""
-        trip = Trip.query.get(trip_id)
+        trip = db.session.get(Trip, trip_id)
         if not trip:
             return None
 
