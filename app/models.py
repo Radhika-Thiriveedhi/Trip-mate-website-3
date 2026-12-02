@@ -355,6 +355,10 @@ class Hotel(db.Model):
         rooms = self.rooms.all()
         return min((r.price_per_night for r in rooms), default=2500.0)
 
+    @property
+    def amenity_list(self):
+        return [a.strip() for a in (self.amenities or "").split(",") if a.strip()]
+
     def __repr__(self):
         return f'<Hotel {self.name}, {self.city}>'
 
