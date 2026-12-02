@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Package Availability – Agent | TripMate{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h2 class="fw-bold mb-4">Package Capacity & Availability</h2>
+  <div class="table-responsive">
+    <table class="table-tm">
+      <thead><tr><th>Package</th><th>Total Capacity</th><th>Remaining Spots</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for p in packages %}
+          <tr>
+            <td class="fw-bold">{{ p.title }}</td>
+            <td>{{ p.capacity }}</td>
+            <td><span class="badge-tm {% if p.remaining_capacity > 0 %}badge-tm-success{% else %}badge-tm-danger{% endif %}">{{ p.remaining_capacity }} left</span></td>
+            <td>{{ 'Active' if p.is_active else 'Inactive' }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
