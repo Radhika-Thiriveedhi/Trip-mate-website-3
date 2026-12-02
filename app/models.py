@@ -199,6 +199,7 @@ class PackageInclusion(db.Model):
 
 
 class Trip(db.Model):
+    """Personal trip planner owned by a traveler."""
     __tablename__ = 'trips'
 
     id = db.Column(db.Integer, primary_key=True)
@@ -239,6 +240,7 @@ class Trip(db.Model):
 
 
 class Itinerary(db.Model):
+    """Day-wise scheduled activity inside a trip itinerary."""
     __tablename__ = 'itineraries'
 
     id = db.Column(db.Integer, primary_key=True)
