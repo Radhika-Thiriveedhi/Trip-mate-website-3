@@ -150,3 +150,22 @@ def transportation():
 
     options = TransportOption.query.order_by(TransportOption.id.desc()).all()
     return render_template('admin/transportation.html', options=options)
+
+
+@admin_bp.route('/reviews')
+@login_required
+@admin_required
+def reviews():
+    all_reviews = Review.query.order_by(Review.created_at.desc()).all()
+    return render_template('admin/reviews.html', reviews=all_reviews)
+
+
+@admin_bp.route('/reviews/<int:review_id>/delete', methods=['POST'])
+@login_required
+@admin_required
+def delete_review(review_id):
+    rev = db.get_or_404(Review, review_id)
+    db.session.delete(rev)
+    db.session.commit()
+    flash('Review removed by moderator.', 'info')
+    return redirect(url_for('admin.reviews'))
