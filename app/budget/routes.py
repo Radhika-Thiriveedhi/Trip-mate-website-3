@@ -1,5 +1,6 @@
 from datetime import datetime, date
-from flask import Blueprint, render_template, request, redirect, url_for, flash
+from flask import Blueprint, render_template, request, redirect, url_for, flash, send_file
+from app.services.report_service import ReportService
 from flask_login import login_required, current_user
 from app.extensions import db
 from app.models import Trip, Expense
@@ -87,3 +88,17 @@ def delete_expense(expense_id):
     db.session.commit()
     flash('Expense entry deleted.', 'info')
     return redirect(url_for('budget.expenses', trip_id=trip_id))
+
+
+@budget_bp.route('/trips/<int:trip_id>/pdf')
+@login_required
+def download_expense_pdf(trip_id):
+    trip = Trip.query.filter_by(id=trip_id, traveler_id=current_user.id).first_or_404()
+    budget_summary = BudgetService.get_trip_budget_summary(trip.id)
+    pdf_buf = ReportService.generate_expense_report_pdf(trip, budget_summary)
+    return send_file(
+        pdf_buf,
+        mimetype='application/pdf',
+        as_attachment=True,
+        download_name=f"trip_{trip.id}_expenses.pdf"
+    )
