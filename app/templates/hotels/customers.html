@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Hotel Guests – TripMate{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h2 class="fw-bold mb-4">Property Guest Directory</h2>
+  {% if guests %}
+    <div class="table-responsive">
+      <table class="table-tm">
+        <thead><tr><th>Guest Name</th><th>Email</th><th>Phone</th></tr></thead>
+        <tbody>
+          {% for g in guests %}
+            <tr><td class="fw-bold">{{ g.name }}</td><td>{{ g.email }}</td><td>{{ g.phone or 'N/A' }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="card-tm p-5 text-center text-muted">No guests recorded yet.</div>
+  {% endif %}
+</div>
+{% endblock %}

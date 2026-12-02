@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Partner Settings – TripMate{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-6">
+      <div class="card-tm p-4">
+        <h3 class="fw-bold mb-3">Hotelier Profile Settings</h3>
+        <form method="POST">
+          <div class="mb-3"><label class="form-label small fw-semibold">Hospitality Group Name</label><input type="text" name="company_name" class="form-control" value="{{ current_user.company_name or current_user.name }}"></div>
+          <div class="mb-4"><label class="form-label small fw-semibold">Contact Phone</label><input type="text" name="phone" class="form-control" value="{{ current_user.phone or '' }}"></div>
+          <button type="submit" class="btn btn-tm-primary w-100">Update Settings</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

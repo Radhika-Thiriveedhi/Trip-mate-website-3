@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Hotel Revenue Reports – TripMate{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h2 class="fw-bold mb-4">Property Revenue Reports</h2>
+  <div class="row g-3">
+    <div class="col-md-4"><div class="stat-card"><div><div class="stat-label">Properties</div><div class="stat-val">{{ metrics.total_properties }}</div></div></div></div>
+    <div class="col-md-4"><div class="stat-card"><div><div class="stat-label">Reservations</div><div class="stat-val">{{ metrics.total_reservations }}</div></div></div></div>
+    <div class="col-md-4"><div class="stat-card"><div><div class="stat-label">Revenue</div><div class="stat-val fs-4">{{ metrics.total_revenue|currency }}</div></div></div></div>
+  </div>
+</div>
+{% endblock %}
