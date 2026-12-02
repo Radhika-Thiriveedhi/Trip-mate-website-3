@@ -78,6 +78,7 @@ class User(UserMixin, db.Model):
 
 
 class Destination(db.Model):
+    """Travel destination catalog entry with category and budget estimates."""
     __tablename__ = 'destinations'
 
     id = db.Column(db.Integer, primary_key=True)
@@ -114,6 +115,7 @@ class Destination(db.Model):
 
 
 class DestinationPlace(db.Model):
+    """Sightseeing attraction linked to a parent destination."""
     __tablename__ = 'destination_places'
 
     id = db.Column(db.Integer, primary_key=True)
