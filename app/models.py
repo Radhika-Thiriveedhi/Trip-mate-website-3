@@ -261,6 +261,7 @@ class Itinerary(db.Model):
 
 
 class Booking(db.Model):
+    """Confirmed or pending package booking with server-verified pricing."""
     __tablename__ = 'bookings'
 
     id = db.Column(db.Integer, primary_key=True)
@@ -285,11 +286,16 @@ class Booking(db.Model):
     def is_cancellable(self):
         return self.status in ['Pending', 'Confirmed']
 
+    @property
+    def refundable_estimate(self):
+        return round(self.total_amount * 0.90, 2)
+
     def __repr__(self):
         return f'<Booking {self.booking_reference} ({self.status})>'
 
 
 class BookingTraveler(db.Model):
+    """Individual passenger attached to a package booking."""
     __tablename__ = 'booking_travelers'
 
     id = db.Column(db.Integer, primary_key=True)
@@ -304,6 +310,7 @@ class BookingTraveler(db.Model):
 
 
 class Payment(db.Model):
+    """Simulated payment record for package or hotel reservations."""
     __tablename__ = 'payments'
 
     id = db.Column(db.Integer, primary_key=True)
