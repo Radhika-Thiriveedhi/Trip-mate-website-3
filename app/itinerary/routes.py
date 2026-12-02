@@ -134,3 +134,49 @@ def delete(trip_id):
     db.session.commit()
     flash('Trip and associated itinerary deleted.', 'info')
     return redirect(url_for('itinerary.list_trips'))
+
+
+@itinerary_bp.route('/<int:trip_id>/edit', methods=['GET', 'POST'])
+@login_required
+def edit(trip_id):
+    trip = db.get_or_404(Trip, trip_id)
+    if trip.traveler_id != current_user.id and not current_user.is_admin:
+        flash('Unauthorized access.', 'danger')
+        return redirect(url_for('itinerary.list_trips'))
+
+    destinations = Destination.query.order_by(Destination.name).all()
+    if request.method == 'POST':
+        title = request.form.get('title', '').strip()
+        dest_id = request.form.get('destination_id')
+        start_str = request.form.get('start_date')
+        end_str = request.form.get('end_date')
+        notes = request.form.get('notes', '').strip()
+        budget_val = request.form.get('estimated_budget')
+
+        try:
+            start_date = datetime.strptime(start_str, '%Y-%m-%d').date()
+            end_date = datetime.strptime(end_str, '%Y-%m-%d').date()
+        except (ValueError, TypeError):
+            flash('Please enter valid dates.', 'danger')
+            return render_template('itinerary/edit.html', trip=trip, destinations=destinations)
+
+        if end_date < start_date:
+            flash('End date cannot be earlier than start date.', 'danger')
+            return render_template('itinerary/edit.html', trip=trip, destinations=destinations)
+
+        if title:
+            trip.title = title
+        trip.destination_id = int(dest_id) if dest_id and dest_id.isdigit() else None
+        trip.start_date = start_date
+        trip.end_date = end_date
+        trip.notes = notes
+        if budget_val and trip.budget:
+            try:
+                trip.budget.estimated_budget = max(float(budget_val), 0.0)
+            except ValueError:
+                pass
+        db.session.commit()
+        flash('Trip details updated successfully!', 'success')
+        return redirect(url_for('itinerary.details', trip_id=trip.id))
+
+    return render_template('itinerary/edit.html', trip=trip, destinations=destinations)
