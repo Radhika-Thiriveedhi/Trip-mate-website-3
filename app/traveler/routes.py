@@ -94,3 +94,11 @@ def settings():
 def transport_bookings():
     bookings = TransportBooking.query.filter_by(traveler_id=current_user.id).order_by(TransportBooking.created_at.desc()).all()
     return render_template('traveler/transport.html', bookings=bookings)
+
+
+@traveler_bp.route('/reviews')
+@login_required
+@traveler_required
+def my_reviews():
+    reviews = Review.query.filter_by(traveler_id=current_user.id).order_by(Review.created_at.desc()).all()
+    return render_template('traveler/reviews.html', reviews=reviews)
