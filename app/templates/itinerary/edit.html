@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Edit {{ trip.title }} – TripMate{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <div class="card-tm p-4 p-md-5">
+        <h3 class="fw-bold mb-1">Edit Trip Plan</h3>
+        <p class="text-muted small mb-4">Update your trip schedule, destination, or budget target.</p>
+        <form method="POST">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Trip Title</label>
+            <input type="text" name="title" class="form-control" value="{{ trip.title }}" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Destination</label>
+            <select name="destination_id" class="form-select">
+              <option value="">None</option>
+              {% for d in destinations %}
+                <option value="{{ d.id }}" {% if trip.destination_id == d.id %}selected{% endif %}>{{ d.name }} ({{ d.state }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Start Date</label>
+              <input type="date" name="start_date" class="form-control" value="{{ trip.start_date.strftime('%Y-%m-%d') }}" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">End Date</label>
+              <input type="date" name="end_date" class="form-control" value="{{ trip.end_date.strftime('%Y-%m-%d') }}" required>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Estimated Budget (₹)</label>
+            <input type="number" name="estimated_budget" class="form-control" value="{{ trip.budget.estimated_budget if trip.budget else 25000 }}">
+          </div>
+          <div class="mb-4">
+            <label class="form-label small fw-semibold">Notes</label>
+            <textarea name="notes" class="form-control" rows="3">{{ trip.notes or '' }}</textarea>
+          </div>
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-tm-primary flex-grow-1">Save Changes</button>
+            <a href="{{ url_for('itinerary.details', trip_id=trip.id) }}" class="btn btn-tm-outline">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
