@@ -26,7 +26,7 @@ def list_bookings():
 @bookings_bp.route('/<int:booking_id>')
 @login_required
 def details(booking_id):
-    booking = Booking.query.get_or_404(booking_id)
+    booking = db.get_or_404(Booking, booking_id)
 
     # Permission check: traveler, package's agent, or admin
     if current_user.role == 'traveler' and booking.traveler_id != current_user.id:
@@ -39,7 +39,7 @@ def details(booking_id):
 @bookings_bp.route('/<int:booking_id>/confirmation')
 @login_required
 def confirmation(booking_id):
-    booking = Booking.query.get_or_404(booking_id)
+    booking = db.get_or_404(Booking, booking_id)
     if booking.traveler_id != current_user.id and not current_user.is_admin:
         flash('Unauthorized access.', 'danger')
         return redirect(url_for('bookings.list_bookings'))

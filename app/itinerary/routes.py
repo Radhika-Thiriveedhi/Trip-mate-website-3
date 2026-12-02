@@ -60,7 +60,7 @@ def create():
 @itinerary_bp.route('/<int:trip_id>')
 @login_required
 def details(trip_id):
-    trip = Trip.query.get_or_404(trip_id)
+    trip = db.get_or_404(Trip, trip_id)
     if trip.traveler_id != current_user.id and not current_user.is_admin:
         flash('Unauthorized access to this itinerary.', 'danger')
         return redirect(url_for('itinerary.list_trips'))
@@ -81,7 +81,7 @@ def details(trip_id):
 @itinerary_bp.route('/<int:trip_id>/activity/add', methods=['POST'])
 @login_required
 def add_activity(trip_id):
-    trip = Trip.query.get_or_404(trip_id)
+    trip = db.get_or_404(Trip, trip_id)
     if trip.traveler_id != current_user.id:
         flash('Unauthorized.', 'danger')
         return redirect(url_for('itinerary.list_trips'))
@@ -125,7 +125,7 @@ def toggle_activity(item_id):
 @itinerary_bp.route('/<int:trip_id>/delete', methods=['POST'])
 @login_required
 def delete(trip_id):
-    trip = Trip.query.get_or_404(trip_id)
+    trip = db.get_or_404(Trip, trip_id)
     if trip.traveler_id != current_user.id and not current_user.is_admin:
         flash('Unauthorized.', 'danger')
         return redirect(url_for('itinerary.list_trips'))

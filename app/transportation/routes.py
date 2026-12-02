@@ -36,14 +36,14 @@ def list_options():
 
 @transportation_bp.route('/<int:transport_id>')
 def details(transport_id):
-    option = TransportOption.query.get_or_404(transport_id)
+    option = db.get_or_404(TransportOption, transport_id)
     return render_template('transportation/details.html', option=option)
 
 
 @transportation_bp.route('/<int:transport_id>/book', methods=['GET', 'POST'])
 @login_required
 def booking(transport_id):
-    option = TransportOption.query.get_or_404(transport_id)
+    option = db.get_or_404(TransportOption, transport_id)
 
     if request.method == 'POST':
         travel_date_str = request.form.get('travel_date')

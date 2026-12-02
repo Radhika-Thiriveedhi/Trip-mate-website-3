@@ -16,7 +16,7 @@ def list_notifications():
 @notifications_bp.route('/<int:notif_id>/read')
 @login_required
 def mark_read(notif_id):
-    notif = Notification.query.get_or_404(notif_id)
+    notif = db.get_or_404(Notification, notif_id)
     if notif.user_id == current_user.id:
         notif.is_read = True
         db.session.commit()

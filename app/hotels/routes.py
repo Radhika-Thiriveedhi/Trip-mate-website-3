@@ -41,7 +41,7 @@ def list_hotels():
 
 @hotels_bp.route('/<int:hotel_id>')
 def details(hotel_id):
-    hotel = Hotel.query.get_or_404(hotel_id)
+    hotel = db.get_or_404(Hotel, hotel_id)
     rooms = hotel.rooms.all()
     reviews = hotel.reviews.all()
     return render_template('hotels/rooms.html', hotel=hotel, rooms=rooms, reviews=reviews, is_public_view=True)
@@ -50,7 +50,7 @@ def details(hotel_id):
 @hotels_bp.route('/rooms/<int:room_id>/book', methods=['GET', 'POST'])
 @login_required
 def book_room(room_id):
-    room = RoomType.query.get_or_404(room_id)
+    room = db.get_or_404(RoomType, room_id)
 
     if request.method == 'POST':
         check_in_str = request.form.get('check_in')
