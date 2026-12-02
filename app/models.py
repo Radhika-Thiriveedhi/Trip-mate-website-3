@@ -327,6 +327,7 @@ class Payment(db.Model):
 
 
 class Hotel(db.Model):
+    """Partner-managed accommodation property."""
     __tablename__ = 'hotels'
 
     id = db.Column(db.Integer, primary_key=True)
@@ -359,6 +360,7 @@ class Hotel(db.Model):
 
 
 class RoomType(db.Model):
+    """Room category and inventory count within a hotel."""
     __tablename__ = 'room_types'
 
     id = db.Column(db.Integer, primary_key=True)
@@ -380,6 +382,7 @@ class RoomType(db.Model):
 
 
 class HotelReservation(db.Model):
+    """Date-bounded hotel stay reservation."""
     __tablename__ = 'hotel_reservations'
 
     id = db.Column(db.Integer, primary_key=True)
