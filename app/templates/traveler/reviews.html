@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}My Reviews – TripMate{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div><span class="badge-tm badge-tm-amber mb-1">Feedback</span><h2 class="fw-bold mb-0">My Submitted Reviews</h2></div>
+    <a href="{{ url_for('reviews.add_review') }}" class="btn btn-tm-primary btn-tm-sm">Write Review</a>
+  </div>
+  {% if reviews %}
+    <div class="row g-3">
+      {% for r in reviews %}
+        <div class="col-md-6">
+          <div class="card-tm p-4">
+            <div class="d-flex justify-content-between mb-2">
+              <strong>{{ r.rating }} / 5 Stars</strong>
+              <small class="text-muted">{{ r.created_at|date_format }}</small>
+            </div>
+            <p class="text-muted small mb-0">{{ r.comment }}</p>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card-tm p-5 text-center text-muted">You haven't submitted any reviews yet.</div>
+  {% endif %}
+</div>
+{% endblock %}
