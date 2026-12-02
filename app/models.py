@@ -199,6 +199,7 @@ class PackageInclusion(db.Model):
 
 
 class Trip(db.Model):
+    """Personal trip planner owned by a traveler."""
     __tablename__ = 'trips'
 
     id = db.Column(db.Integer, primary_key=True)
@@ -234,11 +235,16 @@ class Trip(db.Model):
         completed = self.itineraries.filter_by(is_completed=True).count()
         return int((completed / total) * 100)
 
+    @property
+    def is_upcoming(self):
+        return self.start_date >= date.today() if self.start_date else False
+
     def __repr__(self):
         return f'<Trip {self.title}>'
 
 
 class Itinerary(db.Model):
+    """Day-wise scheduled activity inside a trip itinerary."""
     __tablename__ = 'itineraries'
 
     id = db.Column(db.Integer, primary_key=True)
