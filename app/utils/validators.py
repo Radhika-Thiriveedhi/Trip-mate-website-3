@@ -42,3 +42,26 @@ def validate_travelers_count(count, available_capacity):
         return False, f"Only {available_capacity} spots remain available."
 
     return True, None
+
+
+def validate_positive_number(value, label="Value"):
+    """Validate that a numeric input is strictly greater than zero."""
+    try:
+        num = float(value)
+    except (ValueError, TypeError):
+        return False, f"{label} must be a valid number."
+    if num <= 0:
+        return False, f"{label} must be greater than zero."
+    return True, None
+
+
+def validate_future_date(target_date, label="Date"):
+    """Ensure a single date is today or in the future."""
+    if isinstance(target_date, str):
+        try:
+            target_date = datetime.strptime(target_date, '%Y-%m-%d').date()
+        except ValueError:
+            return False, f"Invalid {label.lower()} format."
+    if target_date < date.today():
+        return False, f"{label} cannot be in the past."
+    return True, None
