@@ -64,6 +64,15 @@ class User(UserMixin, db.Model):
     def is_traveler(self):
         return self.role == 'traveler'
 
+    @property
+    def initials(self):
+        parts = (self.name or "U").split()
+        return "".join(p[0].upper() for p in parts[:2])
+
+    @property
+    def display_org(self):
+        return self.company_name or self.name
+
     def __repr__(self):
         return f'<User {self.name} ({self.role})>'
 
