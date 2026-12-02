@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ category_name }} Destinations – TripMate{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <span class="badge-tm badge-tm-terracotta mb-1">Category Explorer</span>
+      <h2 class="fw-bold mb-0">{{ category_name }} Tourism</h2>
+    </div>
+    <a href="{{ url_for('destinations.list_destinations') }}" class="btn btn-tm-outline btn-tm-sm">All Destinations</a>
+  </div>
+  {% if destinations %}
+    <div class="row g-4">
+      {% for dest in destinations %}
+        <div class="col-md-6 col-lg-4">
+          <div class="card-tm h-100 d-flex flex-column">
+            <img src="{{ dest.image or 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=800' }}" alt="{{ dest.name }}" class="dest-card-img">
+            <div class="p-4 flex-grow-1 d-flex flex-column justify-content-between">
+              <div>
+                <h5 class="fw-bold mb-1">{{ dest.name }}</h5>
+                <p class="text-muted small mb-2">{{ dest.state }}, {{ dest.country }}</p>
+                <p class="text-muted small">{{ dest.description }}</p>
+              </div>
+              <div class="border-top pt-3 d-flex justify-content-between align-items-center">
+                <span class="dest-price-tag">{{ dest.estimated_budget|currency }}</span>
+                <a href="{{ url_for('destinations.details', dest_id=dest.id) }}" class="btn btn-tm-outline btn-tm-sm">Explore</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card-tm p-5 text-center text-muted">No destinations found in {{ category_name }}.</div>
+  {% endif %}
+</div>
+{% endblock %}
