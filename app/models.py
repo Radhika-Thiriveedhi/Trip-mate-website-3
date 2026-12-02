@@ -135,6 +135,7 @@ class DestinationPlace(db.Model):
 
 
 class TravelPackage(db.Model):
+    """Tour package created by a travel agent for a destination."""
     __tablename__ = 'travel_packages'
 
     id = db.Column(db.Integer, primary_key=True)
@@ -173,11 +174,19 @@ class TravelPackage(db.Model):
     def is_available(self):
         return self.is_active and self.remaining_capacity > 0
 
+    @property
+    def occupancy_percent(self):
+        if self.capacity <= 0:
+            return 0
+        booked = max(self.capacity - self.remaining_capacity, 0)
+        return int((booked / self.capacity) * 100)
+
     def __repr__(self):
         return f'<TravelPackage {self.title}>'
 
 
 class PackageInclusion(db.Model):
+    """Inclusion or exclusion line item on a travel package."""
     __tablename__ = 'package_inclusions'
 
     id = db.Column(db.Integer, primary_key=True)
