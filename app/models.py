@@ -261,6 +261,7 @@ class Itinerary(db.Model):
 
 
 class Booking(db.Model):
+    """Confirmed or pending package booking with server-verified pricing."""
     __tablename__ = 'bookings'
 
     id = db.Column(db.Integer, primary_key=True)
@@ -290,6 +291,7 @@ class Booking(db.Model):
 
 
 class BookingTraveler(db.Model):
+    """Individual passenger attached to a package booking."""
     __tablename__ = 'booking_travelers'
 
     id = db.Column(db.Integer, primary_key=True)
@@ -304,6 +306,7 @@ class BookingTraveler(db.Model):
 
 
 class Payment(db.Model):
+    """Simulated payment record for package or hotel reservations."""
     __tablename__ = 'payments'
 
     id = db.Column(db.Integer, primary_key=True)
