@@ -159,6 +159,7 @@
 
         <div class="text-center mt-3">
           <small class="text-muted d-block"><i class="bi bi-shield-check text-success me-1"></i> Free cancellation up to 48 hours prior</small>
+          <a href="{{ url_for('reviews.add_review', package_id=package.id) }}" class="small d-inline-block mt-2">Rate this package</a>
         </div>
       </div>
     </div>
