@@ -14,6 +14,7 @@ agents_bp = Blueprint('agents', __name__, url_prefix='/agents')
 @login_required
 @agent_required
 def dashboard():
+    """Render travel agent overview dashboard with earnings metrics."""
     metrics = ReportService.get_agent_metrics(current_user.id)
     return render_template('agents/dashboard.html', metrics=metrics)
 
