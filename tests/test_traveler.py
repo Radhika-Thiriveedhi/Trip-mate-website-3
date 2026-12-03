@@ -22,3 +22,19 @@ def test_traveler_workspace_pages(app, client):
     client.post('/auth/login', data={'email': 'travtest@example.com', 'password': 'pass123'})
     for path in ['/traveler/dashboard', '/traveler/trips', '/traveler/saved', '/traveler/hotels', '/traveler/transport', '/traveler/reviews', '/traveler/settings']:
         assert client.get(path).status_code == 200
+
+
+def test_traveler_profile_update(app, client):
+    client.post('/auth/login', data={'email': 'travtest@example.com', 'password': 'pass123'})
+    res = client.post('/traveler/profile', data={
+        'name': 'Trav Updated',
+        'phone': '+91 99999 88888',
+        'bio': 'Mountain explorer',
+        'preferences': 'Mountain, Trekking'
+    }, follow_redirects=True)
+    assert res.status_code == 200
+    assert b'Profile updated successfully' in res.data
+    with app.app_context():
+        u = User.query.filter_by(email='travtest@example.com').first()
+        assert u.name == 'Trav Updated'
+        assert u.travel_preferences == 'Mountain, Trekking'
