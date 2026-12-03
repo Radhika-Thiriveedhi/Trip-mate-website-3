@@ -116,3 +116,27 @@ def test_bookings_list_view(app, client):
     res = client.get('/bookings/')
     assert res.status_code == 200
     assert b'Package Bookings' in res.data
+
+
+def test_booking_pdf_voucher_download(app, client):
+    with app.app_context():
+        agent = User(name="AgPDF", email="agpdf@test.com", role="agent")
+        agent.set_password("pass123")
+        trav = User(name="TrPDF", email="trpdf@test.com", role="traveler")
+        trav.set_password("pass123")
+        dest = Destination(name="Kerala", state="Kerala", description="Green")
+        db.session.add_all([agent, trav, dest])
+        db.session.commit()
+
+        pkg = TravelPackage(agent_id=agent.id, destination_id=dest.id, title="Kerala PDF Tour", price=15000.0, capacity=5, remaining_capacity=5)
+        db.session.add(pkg)
+        db.session.commit()
+
+        b, _ = BookingService.create_package_booking(trav.id, pkg.id, date.today() + timedelta(days=5), [{'name': 'TrPDF', 'age': 28}])
+        bid = b.id
+
+    client.post('/auth/login', data={'email': 'trpdf@test.com', 'password': 'pass123'})
+    res = client.get(f'/bookings/{bid}/pdf')
+    assert res.status_code == 200
+    assert res.mimetype == 'application/pdf'
+    assert res.data.startswith(b'%PDF')
