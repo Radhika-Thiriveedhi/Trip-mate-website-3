@@ -68,3 +68,18 @@ def test_admin_delete_review(app, client):
     assert b'removed by moderator' in res.data
     with app.app_context():
         assert db.session.get(Review, rid) is None
+
+
+def test_invalid_rating_defaults_to_five(app, client):
+    with app.app_context():
+        u = User(name="SafeRev", email="saferev@example.com", role="traveler", status="active")
+        u.set_password("pass123")
+        db.session.add(u)
+        db.session.commit()
+
+    client.post('/auth/login', data={'email': 'saferev@example.com', 'password': 'pass123'})
+    res = client.post('/reviews/add', data={'rating': 'invalid', 'comment': 'Great service!'}, follow_redirects=True)
+    assert res.status_code == 200
+    with app.app_context():
+        rev = Review.query.filter_by(comment='Great service!').first()
+        assert rev is not None and rev.rating == 5
