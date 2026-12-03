@@ -60,3 +60,37 @@ def test_hotel_overlapping_room_availability(app):
         )
         assert res2 is None
         assert "available" in err2
+
+
+def test_hotel_partner_create_property_and_room(app, client):
+    with app.app_context():
+        partner = User(name="HotPart", email="hotpart@test.com", role="hotel", status="active")
+        partner.set_password("pass123")
+        db.session.add(partner)
+        db.session.commit()
+
+    client.post('/auth/login', data={'email': 'hotpart@test.com', 'password': 'pass123'})
+    res_prop = client.post('/hotels/properties/create', data={'name': 'Palm Haven', 'city': 'Goa', 'state': 'Goa', 'address': 'Baga'}, follow_redirects=True)
+    assert b'Palm Haven' in res_prop.data
+
+    with app.app_context():
+        hid = Hotel.query.filter_by(name='Palm Haven').first().id
+
+    res_room = client.post('/hotels/rooms/create', data={'hotel_id': hid, 'room_name': 'Ocean Suite', 'price_per_night': 4500, 'capacity': 2, 'total_rooms': 5}, follow_redirects=True)
+    assert b'Ocean Suite' in res_room.data
+
+
+def test_public_hotels_filter(app, client):
+    with app.app_context():
+        p = User(name="PubHot", email="pubhot@test.com", role="hotel")
+        p.set_password("pass")
+        db.session.add(p)
+        db.session.commit()
+        h1 = Hotel(partner_id=p.id, name="Goa Stay", address="Beach", city="Goa", state="Goa", status="active")
+        h2 = Hotel(partner_id=p.id, name="Jaipur Fort Stay", address="Old City", city="Jaipur", state="Rajasthan", status="active")
+        db.session.add_all([h1, h2])
+        db.session.commit()
+
+    res = client.get('/hotels/?city=Goa')
+    assert b'Goa Stay' in res.data
+    assert b'Jaipur Fort Stay' not in res.data
