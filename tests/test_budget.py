@@ -93,3 +93,14 @@ def test_budget_pdf_export(app, client):
     assert res.status_code == 200
     assert res.mimetype == 'application/pdf'
     assert res.data.startswith(b'%PDF')
+
+
+def test_negative_budget_clamped_safely(app):
+    with app.app_context():
+        u = User(name="ClampBud", email="clampbud@test.com", role="traveler")
+        u.set_password("pass")
+        db.session.add(u)
+        db.session.commit()
+        from app.services.itinerary_service import ItineraryService
+        t, _ = ItineraryService.create_trip(u.id, "Clamp Trip", None, date.today(), date.today(), -500.0)
+        assert t.budget.estimated_budget == 500.0
