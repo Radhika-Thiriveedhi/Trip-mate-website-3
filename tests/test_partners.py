@@ -24,3 +24,9 @@ def test_agent_partner_routes(app, client):
     client.post('/auth/login', data={'email': 'partag@example.com', 'password': 'pass123'})
     for path in ['/agents/dashboard', '/agents/packages', '/agents/bookings', '/agents/customers', '/agents/earnings', '/agents/availability', '/agents/reports', '/agents/profile']:
         assert client.get(path).status_code == 200
+
+
+def test_hotel_partner_routes(app, client):
+    client.post('/auth/login', data={'email': 'partht@example.com', 'password': 'pass123'})
+    for path in ['/hotels/dashboard', '/hotels/properties', '/hotels/rooms', '/hotels/reservations', '/hotels/customers', '/hotels/reports', '/hotels/settings']:
+        assert client.get(path).status_code == 200
