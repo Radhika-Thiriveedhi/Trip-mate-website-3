@@ -236,6 +236,40 @@
   </div>
 </section>
 
+<!-- Featured Partner Stays -->
+{% if hotels %}
+<section class="py-5">
+  <div class="container py-4">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+      <div>
+        <span class="badge-tm badge-tm-terracotta mb-2">Handpicked Stays</span>
+        <h2 class="fw-bold mb-0">Boutique Partner Hotels</h2>
+      </div>
+      <a href="{{ url_for('hotels.list_hotels') }}" class="btn btn-tm-outline btn-tm-sm">Explore Hotels</a>
+    </div>
+    <div class="row g-4">
+      {% for h in hotels %}
+        <div class="col-md-6 col-lg-3">
+          <div class="card-tm h-100 d-flex flex-column">
+            <img src="{{ h.image or 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800' }}" alt="{{ h.name }}" class="dest-card-img" style="height: 180px;">
+            <div class="p-3 flex-grow-1 d-flex flex-column justify-content-between">
+              <div>
+                <h6 class="fw-bold mb-1">{{ h.name }}</h6>
+                <small class="text-muted"><i class="bi bi-geo-alt text-danger me-1"></i>{{ h.city }}</small>
+              </div>
+              <div class="border-top pt-2 mt-2 d-flex justify-content-between align-items-center">
+                <strong style="color: var(--tm-primary);">{{ h.min_price|currency }}<small class="text-muted fw-normal">/nt</small></strong>
+                <a href="{{ url_for('hotels.details', hotel_id=h.id) }}" class="btn btn-tm-outline btn-tm-sm">View</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
 <!-- Traveler Testimonials -->
 {% if testimonials %}
 <section class="py-5">
