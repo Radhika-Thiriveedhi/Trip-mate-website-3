@@ -83,3 +83,21 @@ def test_inactive_package_hidden(app, client):
 
     res = client.get('/packages/')
     assert b'Hidden Package' not in res.data
+
+
+def test_packages_filter_by_price_and_query(app, client):
+    with app.app_context():
+        agent = User(name="Agent Four", email="agent4@test.com", role="agent")
+        agent.set_password("pass123")
+        dest = Destination(name="Goa", state="Goa", category="Beach", description="Sun")
+        db.session.add_all([agent, dest])
+        db.session.commit()
+
+        p1 = TravelPackage(agent_id=agent.id, destination_id=dest.id, title="Budget Goa", price=10000, capacity=10, remaining_capacity=10)
+        p2 = TravelPackage(agent_id=agent.id, destination_id=dest.id, title="Luxury Goa", price=45000, capacity=10, remaining_capacity=10)
+        db.session.add_all([p1, p2])
+        db.session.commit()
+
+    res = client.get('/packages/?max_price=15000')
+    assert b'Budget Goa' in res.data
+    assert b'Luxury Goa' not in res.data
