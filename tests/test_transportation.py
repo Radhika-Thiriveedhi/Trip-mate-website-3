@@ -30,3 +30,24 @@ def test_transportation_filter(app, client):
     res = client.get('/transportation/?type=Bus')
     assert b'FastBus' in res.data
     assert b'GoaCab' not in res.data
+
+
+def test_transportation_seat_booking_and_exhaustion(app, client):
+    with app.app_context():
+        u = User(name="TransitTrav", email="transit@test.com", role="traveler", status="active")
+        u.set_password("pass123")
+        t = TransportOption(provider_name="Mountain Cab", type="Cab", source="Chandigarh", destination="Shimla", price=2500, capacity=2, remaining_seats=2)
+        db.session.add_all([u, t])
+        db.session.commit()
+        tid = t.id
+
+    client.post('/auth/login', data={'email': 'transit@test.com', 'password': 'pass123'})
+    future = (date.today() + timedelta(days=5)).strftime('%Y-%m-%d')
+    res = client.post(f'/transportation/{tid}/book', data={'travel_date': future, 'passengers': 2}, follow_redirects=True)
+    assert b'Mountain Cab' in res.data
+
+    with app.app_context():
+        assert db.session.get(TransportOption, tid).remaining_seats == 0
+
+    res_fail = client.post(f'/transportation/{tid}/book', data={'travel_date': future, 'passengers': 1}, follow_redirects=True)
+    assert b'Only 0 seats remaining' in res_fail.data
