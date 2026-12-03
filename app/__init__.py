@@ -19,6 +19,8 @@ def create_app(config_name=None):
     # Register template filters and context processors
     app.jinja_env.filters['currency'] = format_currency
     app.jinja_env.filters['date_format'] = format_date
+    app.jinja_env.globals['min'] = min
+    app.jinja_env.globals['max'] = max
 
     @app.context_processor
     def inject_global_data():
