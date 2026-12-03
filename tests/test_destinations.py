@@ -37,3 +37,21 @@ def test_destinations_listing_and_filter(app, client):
     assert res.status_code == 200
     assert b'Goa' in res.data
     assert b'Gulmarg' not in res.data
+
+from app.models import DestinationPlace, User
+
+
+def test_destination_details_and_attractions(app, client):
+    with app.app_context():
+        d = Destination(name="Ooty", state="Tamil Nadu", category="Hill Station", description="Tea hills", estimated_budget=14000)
+        db.session.add(d)
+        db.session.flush()
+        p = DestinationPlace(destination_id=d.id, place_name="Botanical Gardens", description="Lush gardens")
+        db.session.add(p)
+        db.session.commit()
+        dest_id = d.id
+
+    res = client.get(f'/destinations/{dest_id}')
+    assert res.status_code == 200
+    assert b'Ooty' in res.data
+    assert b'Botanical Gardens' in res.data
