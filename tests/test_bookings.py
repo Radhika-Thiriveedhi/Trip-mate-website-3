@@ -140,3 +140,24 @@ def test_booking_pdf_voucher_download(app, client):
     assert res.status_code == 200
     assert res.mimetype == 'application/pdf'
     assert res.data.startswith(b'%PDF')
+
+
+def test_http_booking_cancellation_page_and_post(app, client):
+    with app.app_context():
+        agent = User(name="AgCan", email="agcan@test.com", role="agent")
+        agent.set_password("pass123")
+        trav = User(name="TrCan", email="trcan@test.com", role="traveler")
+        trav.set_password("pass123")
+        dest = Destination(name="Goa", state="Goa", description="Sun")
+        db.session.add_all([agent, trav, dest])
+        db.session.commit()
+        pkg = TravelPackage(agent_id=agent.id, destination_id=dest.id, title="Cancel Tour", price=10000.0, capacity=5, remaining_capacity=5)
+        db.session.add(pkg)
+        db.session.commit()
+        b, _ = BookingService.create_package_booking(trav.id, pkg.id, date.today() + timedelta(days=5), [{'name': 'TrCan', 'age': 25}])
+        bid = b.id
+
+    client.post('/auth/login', data={'email': 'trcan@test.com', 'password': 'pass123'})
+    assert client.get(f'/bookings/{bid}/cancel').status_code == 200
+    res = client.post(f'/bookings/{bid}/cancel', data={'reason': 'Schedule conflict'}, follow_redirects=True)
+    assert b'Cancelled' in res.data
