@@ -226,3 +226,7 @@
 .table-tm tbody tr {
   transition: background-color 0.15s ease;
 }
+
+.stat-card:hover {
+  border-color: var(--tm-primary-border);
+}
