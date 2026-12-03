@@ -31,7 +31,7 @@ class ItineraryService:
         # Initialize Trip Budget
         budget = TripBudget(
             trip_id=trip.id,
-            estimated_budget=float(estimated_budget or 25000.0)
+            estimated_budget=max(float(estimated_budget or 25000.0), 500.0)
         )
         db.session.add(budget)
         db.session.commit()
