@@ -9,6 +9,9 @@ class ItineraryService:
         """
         Creates a trip with initial budget and date validation.
         """
+        if not title or not str(title).strip():
+            return None, "Trip title is required."
+
         is_valid, err = validate_dates(start_date, end_date)
         if not is_valid:
             return None, err
