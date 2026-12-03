@@ -10,6 +10,7 @@ packages_bp = Blueprint('packages', __name__, url_prefix='/packages')
 
 @packages_bp.route('/')
 def list_packages():
+    """Render filtered list of active travel packages."""
     search = request.args.get('q', '').strip()
     dest_id = request.args.get('destination')
     max_price = request.args.get('max_price')
