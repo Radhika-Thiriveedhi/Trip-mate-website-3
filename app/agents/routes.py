@@ -160,6 +160,8 @@ def update_booking_status(booking_id):
         )
         db.session.commit()
         flash(f'Booking status updated to {new_status}.', 'success')
+    else:
+        flash('Invalid booking status selected.', 'warning')
 
     return redirect(url_for('agents.bookings'))
 
