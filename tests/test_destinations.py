@@ -109,3 +109,20 @@ def test_destinations_api_list(app, client):
     data = res.get_json()
     assert len(data) == 1
     assert data[0]['name'] == 'Alleppey'
+
+from app.models import Favorite
+
+
+def test_wishlist_single_record_invariant(app, client):
+    with app.app_context():
+        u = User(name="WishInv", email="wishinv@test.com", role="traveler", status="active")
+        u.set_password("pass123")
+        d = Destination(name="Darjeeling", state="WB", category="Hill Station", description="Tea")
+        db.session.add_all([u, d])
+        db.session.commit()
+        uid, did = u.id, d.id
+
+    client.post('/auth/login', data={'email': 'wishinv@test.com', 'password': 'pass123'})
+    client.post(f'/destinations/{did}/favorite')
+    with app.app_context():
+        assert Favorite.query.filter_by(traveler_id=uid, destination_id=did).count() == 1
