@@ -145,3 +145,18 @@ def test_itinerary_summary_json_endpoint(app):
     res = client.get(f'/itinerary/{tid}/summary')
     assert res.status_code == 200
     assert res.get_json()['duration_days'] == 3
+
+
+def test_http_empty_trip_title_rejected(app):
+    client = app.test_client()
+    with app.app_context():
+        u = User(name="NoTitleU", email="notitle@example.com", role="traveler", status="active")
+        u.set_password("pass123")
+        db.session.add(u)
+        db.session.commit()
+
+    client.post('/auth/login', data={'email': 'notitle@example.com', 'password': 'pass123'})
+    s = (date.today() + timedelta(days=2)).strftime('%Y-%m-%d')
+    e = (date.today() + timedelta(days=3)).strftime('%Y-%m-%d')
+    res = client.post('/itinerary/create', data={'title': '   ', 'start_date': s, 'end_date': e}, follow_redirects=True)
+    assert b'Trip title is required' in res.data

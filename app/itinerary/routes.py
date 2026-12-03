@@ -19,6 +19,7 @@ def list_trips():
 @itinerary_bp.route('/create', methods=['GET', 'POST'])
 @login_required
 def create():
+    """Create a new personal trip plan and initial budget."""
     destinations = Destination.query.order_by(Destination.name).all()
     if request.method == 'POST':
         title = request.form.get('title', '').strip()
