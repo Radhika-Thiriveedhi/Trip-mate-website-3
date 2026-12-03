@@ -206,3 +206,19 @@
   background: var(--tm-secondary);
   box-shadow: 0 0 0 2px var(--tm-secondary-light);
 }
+
+@media (min-width: 992px) {
+  .dashboard-sidebar {
+    position: sticky;
+    top: 72px;
+    height: calc(100vh - 72px);
+    overflow-y: auto;
+  }
+}
+
+.timeline-bullet {
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+.timeline-item:hover .timeline-bullet {
+  transform: scale(1.15);
+}
