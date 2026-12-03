@@ -323,3 +323,8 @@ html {
 .bg-primary {
   background-color: var(--tm-primary) !important;
 }
+
+.form-control:focus, .form-select:focus {
+  border-color: var(--tm-primary);
+  box-shadow: 0 0 0 0.2rem rgba(217, 93, 57, 0.16);
+}
