@@ -40,3 +40,19 @@ def test_health_endpoint(client):
     res = client.get('/health')
     assert res.status_code == 200
     assert res.get_json()['status'] == 'ok'
+
+
+def test_traveler_api_summary(app, client):
+    from app.models import User
+    with app.app_context():
+        u = User(name="SumTrav", email="sumtrav@example.com", role="traveler", status="active")
+        u.set_password("pass123")
+        db.session.add(u)
+        db.session.commit()
+
+    client.post('/auth/login', data={'email': 'sumtrav@example.com', 'password': 'pass123'})
+    res = client.get('/traveler/api/summary')
+    assert res.status_code == 200
+    data = res.get_json()
+    assert data['trips'] == 0
+    assert data['bookings'] == 0
