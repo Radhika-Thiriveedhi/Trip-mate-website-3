@@ -67,3 +67,19 @@ def test_agent_create_package_route(app, client):
     }, follow_redirects=True)
     assert res.status_code == 200
     assert b'Manali Snow Escape' in res.data
+
+
+def test_inactive_package_hidden(app, client):
+    with app.app_context():
+        agent = User(name="Agent Three", email="agent3@test.com", role="agent")
+        agent.set_password("pass123")
+        dest = Destination(name="Goa", state="Goa", category="Beach", description="Sun")
+        db.session.add_all([agent, dest])
+        db.session.commit()
+
+        pkg = TravelPackage(agent_id=agent.id, destination_id=dest.id, title="Hidden Package", price=12000, capacity=5, remaining_capacity=5, is_active=False)
+        db.session.add(pkg)
+        db.session.commit()
+
+    res = client.get('/packages/')
+    assert b'Hidden Package' not in res.data
