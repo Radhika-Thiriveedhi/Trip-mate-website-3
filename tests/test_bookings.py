@@ -161,3 +161,23 @@ def test_http_booking_cancellation_page_and_post(app, client):
     assert client.get(f'/bookings/{bid}/cancel').status_code == 200
     res = client.post(f'/bookings/{bid}/cancel', data={'reason': 'Schedule conflict'}, follow_redirects=True)
     assert b'Cancelled' in res.data
+
+
+def test_agent_update_booking_status(app, client):
+    with app.app_context():
+        ag = User(name="StatAg", email="statag@example.com", role="agent", status="active")
+        ag.set_password("pass123")
+        tr = User(name="StatTr", email="stattr@example.com", role="traveler", status="active")
+        tr.set_password("pass123")
+        d = Destination(name="Ooty", state="TN", description="Hills")
+        db.session.add_all([ag, tr, d])
+        db.session.commit()
+        p = TravelPackage(agent_id=ag.id, destination_id=d.id, title="Stat Tour", price=12000.0, capacity=5, remaining_capacity=5)
+        db.session.add(p)
+        db.session.commit()
+        b, _ = BookingService.create_package_booking(tr.id, p.id, date.today() + timedelta(days=5), [{'name': 'StatTr', 'age': 26}])
+        bid = b.id
+
+    client.post('/auth/login', data={'email': 'statag@example.com', 'password': 'pass123'})
+    res = client.post(f'/agents/bookings/{bid}/update-status', data={'status': 'Completed'}, follow_redirects=True)
+    assert b'updated to Completed' in res.data
