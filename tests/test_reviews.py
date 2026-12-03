@@ -48,3 +48,23 @@ def test_http_submit_review(app, client):
     }, follow_redirects=True)
     assert res.status_code == 200
     assert b'Unforgettable backwater stay!' in res.data
+
+
+def test_admin_delete_review(app, client):
+    with app.app_context():
+        admin = User(name="AdminRev", email="adminrev@test.com", role="admin", status="active")
+        admin.set_password("pass123")
+        trav = User(name="SpamUser", email="spam@test.com", role="traveler", status="active")
+        trav.set_password("pass123")
+        db.session.add_all([admin, trav])
+        db.session.commit()
+        rev = Review(traveler_id=trav.id, rating=1, comment="Spam comment")
+        db.session.add(rev)
+        db.session.commit()
+        rid = rev.id
+
+    client.post('/auth/login', data={'email': 'adminrev@test.com', 'password': 'pass123'})
+    res = client.post(f'/admin/reviews/{rid}/delete', follow_redirects=True)
+    assert b'removed by moderator' in res.data
+    with app.app_context():
+        assert db.session.get(Review, rid) is None
