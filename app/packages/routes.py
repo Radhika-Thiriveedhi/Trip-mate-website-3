@@ -15,6 +15,7 @@ def list_packages():
     search = request.args.get('q', '').strip()
     dest_id = request.args.get('destination')
     max_price = request.args.get('max_price')
+    sort_by = request.args.get('sort', 'newest')
 
     query = TravelPackage.query.filter_by(is_active=True)
 
@@ -30,6 +31,12 @@ def list_packages():
     if max_price and max_price.isdigit():
         query = query.filter(TravelPackage.price <= float(max_price))
 
+    if sort_by == 'price_asc':
+        query = query.order_by(TravelPackage.price.asc())
+    elif sort_by == 'price_desc':
+        query = query.order_by(TravelPackage.price.desc())
+    elif sort_by == 'duration':
+        query = query.order_by(TravelPackage.duration_days.asc())
     packages = query.all()
     destinations = Destination.query.all()
 
@@ -39,7 +46,8 @@ def list_packages():
         destinations=destinations,
         selected_destination=safe_int(dest_id),
         search_query=search,
-        max_price=max_price
+        max_price=max_price,
+        sort_by=sort_by
     )
 
 
