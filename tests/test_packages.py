@@ -142,3 +142,26 @@ def test_packages_api_list(app, client):
     data = res.get_json()
     assert len(data) == 1
     assert data[0]['title'] == 'API Goa'
+
+
+def test_agent_edit_package_capacity_sync(app, client):
+    with app.app_context():
+        ag = User(name="CapAg", email="capag@test.com", role="agent", status="active")
+        ag.set_password("pass123")
+        d = Destination(name="Goa", state="Goa", category="Beach", description="Sun")
+        db.session.add_all([ag, d])
+        db.session.commit()
+        p = TravelPackage(agent_id=ag.id, destination_id=d.id, title="Cap Tour", price=12000, capacity=10, remaining_capacity=8)
+        db.session.add(p)
+        db.session.commit()
+        pid, did = p.id, d.id
+
+    client.post('/auth/login', data={'email': 'capag@test.com', 'password': 'pass123'})
+    client.post(f'/agents/packages/{pid}/edit', data={
+        'title': 'Cap Tour', 'destination_id': did, 'duration_days': 4, 'duration_nights': 3,
+        'price': 12000, 'capacity': 15, 'is_active': '1'
+    }, follow_redirects=True)
+    with app.app_context():
+        updated = db.session.get(TravelPackage, pid)
+        assert updated.capacity == 15
+        assert updated.remaining_capacity == 13
