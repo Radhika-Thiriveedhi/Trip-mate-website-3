@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash
+from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify
 from flask_login import login_required, current_user
 from app.extensions import db
 from app.models import Destination, DestinationPlace, Favorite, Review
@@ -80,3 +80,17 @@ def by_category(category_name):
         category_name=category_name,
         categories=categories
     )
+
+
+@destinations_bp.route('/api/list')
+def api_list():
+    """Return active destinations as JSON."""
+    items = Destination.query.order_by(Destination.name).all()
+    return jsonify([{
+        'id': d.id,
+        'name': d.name,
+        'state': d.state,
+        'category': d.category,
+        'estimated_budget': d.estimated_budget,
+        'average_rating': d.average_rating
+    } for d in items])
