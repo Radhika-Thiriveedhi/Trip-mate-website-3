@@ -5,6 +5,7 @@ from flask_login import login_required, current_user
 from app.extensions import db
 from app.models import Trip, Expense
 from app.services.budget_service import BudgetService
+from app.utils.helpers import safe_int
 
 budget_bp = Blueprint('budget', __name__, url_prefix='/budget')
 
@@ -17,8 +18,9 @@ def dashboard():
     selected_trip_id = request.args.get('trip_id')
 
     selected_trip = None
-    if selected_trip_id and selected_trip_id.isdigit():
-        selected_trip = Trip.query.filter_by(id=int(selected_trip_id), traveler_id=current_user.id).first()
+    parsed_tid = safe_int(selected_trip_id)
+    if parsed_tid:
+        selected_trip = Trip.query.filter_by(id=parsed_tid, traveler_id=current_user.id).first()
 
     if not selected_trip and trips:
         selected_trip = trips[0]
