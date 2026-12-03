@@ -165,3 +165,22 @@ def test_agent_edit_package_capacity_sync(app, client):
         updated = db.session.get(TravelPackage, pid)
         assert updated.capacity == 15
         assert updated.remaining_capacity == 13
+
+
+def test_package_api_detail(app, client):
+    with app.app_context():
+        ag = User(name="DetAg", email="detag@example.com", role="agent")
+        ag.set_password("pass")
+        d = Destination(name="Jaipur", state="Rajasthan", category="Heritage", description="Forts")
+        db.session.add_all([ag, d])
+        db.session.commit()
+        p = TravelPackage(agent_id=ag.id, destination_id=d.id, title="Jaipur API", price=13500, capacity=10, remaining_capacity=9)
+        db.session.add(p)
+        db.session.commit()
+        pid = p.id
+
+    res = client.get(f'/packages/api/{pid}')
+    assert res.status_code == 200
+    data = res.get_json()
+    assert data['title'] == 'Jaipur API'
+    assert data['remaining_capacity'] == 9
