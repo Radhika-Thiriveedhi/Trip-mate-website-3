@@ -137,3 +137,19 @@ def api_list():
         'price': p.price,
         'remaining_capacity': p.remaining_capacity
     } for p in pkgs])
+
+
+@packages_bp.route('/api/<int:package_id>')
+def api_detail(package_id):
+    """Return single package details as JSON."""
+    pkg = db.get_or_404(TravelPackage, package_id)
+    return jsonify({
+        'id': pkg.id,
+        'title': pkg.title,
+        'destination': pkg.destination.name if pkg.destination else None,
+        'duration': pkg.duration_display,
+        'price': pkg.price,
+        'capacity': pkg.capacity,
+        'remaining_capacity': pkg.remaining_capacity,
+        'is_active': pkg.is_active
+    })
