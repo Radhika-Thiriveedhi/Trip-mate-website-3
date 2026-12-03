@@ -97,3 +97,15 @@ def test_destination_search_query(app, client):
     assert res.status_code == 200
     assert b'Rishikesh' in res.data
     assert b'Puri' not in res.data
+
+
+def test_destinations_api_list(app, client):
+    with app.app_context():
+        db.session.add(Destination(name="Alleppey", state="Kerala", category="Nature", description="Canals", estimated_budget=15000))
+        db.session.commit()
+
+    res = client.get('/destinations/api/list')
+    assert res.status_code == 200
+    data = res.get_json()
+    assert len(data) == 1
+    assert data[0]['name'] == 'Alleppey'
