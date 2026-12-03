@@ -1,5 +1,5 @@
 from datetime import datetime, date
-from flask import Blueprint, render_template, request, redirect, url_for, flash
+from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify
 from flask_login import login_required, current_user
 from app.extensions import db
 from app.models import TransportOption, TransportBooking
@@ -88,3 +88,18 @@ def booking(transport_id):
         return redirect(url_for('transportation.details', transport_id=option.id))
 
     return render_template('transportation/booking.html', option=option)
+
+
+@transportation_bp.route('/api/list')
+def api_list():
+    """Return active transportation options as JSON."""
+    items = TransportOption.query.filter_by(is_active=True).all()
+    return jsonify([{
+        'id': o.id,
+        'provider_name': o.provider_name,
+        'type': o.type,
+        'source': o.source,
+        'destination': o.destination,
+        'price': o.price,
+        'remaining_seats': o.remaining_seats
+    } for o in items])
