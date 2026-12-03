@@ -14,6 +14,7 @@ hotels_bp = Blueprint('hotels', __name__, url_prefix='/hotels')
 def list_hotels():
     city = request.args.get('city', '').strip()
     search = request.args.get('q', '').strip()
+    max_price = request.args.get('max_price', '').strip()
 
     query = Hotel.query.filter_by(status='active')
     if city:
@@ -26,6 +27,9 @@ def list_hotels():
         )
 
     hotels = query.all()
+    if max_price and max_price.isdigit():
+        cap = float(max_price)
+        hotels = [h for h in hotels if h.min_price <= cap]
     cities = db.session.query(Hotel.city).distinct().all()
     cities = [c[0] for c in cities if c[0]]
 
@@ -35,6 +39,7 @@ def list_hotels():
         cities=cities,
         selected_city=city,
         search_query=search,
+        max_price=max_price,
         is_public_view=True
     )
 
