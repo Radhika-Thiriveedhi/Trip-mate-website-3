@@ -1,5 +1,5 @@
 from datetime import datetime, date
-from flask import Blueprint, render_template, request, redirect, url_for, flash
+from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify
 from flask_login import login_required, current_user
 from app.extensions import db
 from app.models import Hotel, RoomType, HotelReservation
@@ -255,3 +255,17 @@ def update_reservation_status(reservation_id):
         db.session.commit()
         flash(f'Reservation {res.reservation_reference} marked as {new_status}.', 'success')
     return redirect(url_for('hotels.reservations'))
+
+
+@hotels_bp.route('/api/list')
+def api_list():
+    """Return active hotels as JSON."""
+    items = Hotel.query.filter_by(status='active').order_by(Hotel.name).all()
+    return jsonify([{
+        'id': h.id,
+        'name': h.name,
+        'city': h.city,
+        'state': h.state,
+        'rating': h.rating,
+        'min_price': h.min_price
+    } for h in items])
