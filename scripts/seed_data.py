@@ -307,7 +307,19 @@ def seed_database():
             description="Award-winning heritage retreat offering authentic Kerala cottages alongside serene backwaters.",
             status="active"
         )
-        db.session.add_all([hotel_goa, hotel_kerala])
+        hotel_jaipur = Hotel(
+            partner_id=hotelier.id,
+            name="Royal Amber Courtyard Haveli",
+            address="Civil Lines Heritage Enclave, Jaipur",
+            city="Jaipur",
+            state="Rajasthan",
+            rating=4.8,
+            amenities="Rooftop Dining, Cultural Folk Evenings, Heritage Courtyard, WiFi",
+            image="https://images.unsplash.com/photo-1582719508461-905c673771fd?w=800&auto=format&fit=crop&q=80",
+            description="Restored 19th-century Rajputana haveli offering hand-painted suites and courtyard dining.",
+            status="active"
+        )
+        db.session.add_all([hotel_goa, hotel_kerala, hotel_jaipur])
         db.session.commit()
 
         room_goa_deluxe = RoomType(
