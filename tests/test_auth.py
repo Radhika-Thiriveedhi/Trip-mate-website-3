@@ -77,3 +77,25 @@ def test_invalid_password_login(app, client):
     }, follow_redirects=True)
     assert res.status_code == 200
     assert b'Invalid email or password' in res.data
+
+
+def test_inactive_user_blocked(app, client):
+    with app.app_context():
+        u = User(name='Blocked User', email='blocked@example.com', role='traveler', status='inactive')
+        u.set_password('secret123')
+        db.session.add(u)
+        db.session.commit()
+
+    res = client.post('/auth/login', data={
+        'email': 'blocked@example.com',
+        'password': 'secret123'
+    }, follow_redirects=True)
+    assert res.status_code == 200
+    assert b'Sign In' in res.data
+
+
+def test_forgot_and_reset_password_pages(client):
+    assert client.get('/auth/forgot-password').status_code == 200
+    res = client.post('/auth/forgot-password', data={'email': 'nobody@example.com'}, follow_redirects=True)
+    assert res.status_code == 200
+    assert client.get('/auth/reset-password').status_code == 200
