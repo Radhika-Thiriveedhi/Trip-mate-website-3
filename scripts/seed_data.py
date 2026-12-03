@@ -244,7 +244,23 @@ def seed_database():
             description="Walk in the footsteps of royalty with expert palace guides, gemstone artisans, and vibrant bazaars."
         )
 
-        db.session.add_all([pkg_kerala, pkg_goa, pkg_manali, pkg_jaipur])
+        pkg_ooty = TravelPackage(
+            agent_id=agent.id,
+            destination_id=dest_ooty.id,
+            title="Ooty 3-Day Nilgiri Tea & Toy Train Retreat",
+            duration_days=3,
+            duration_nights=2,
+            price=11500.0,
+            capacity=16,
+            remaining_capacity=14,
+            accommodation_type="Colonial Hilltop Estate Stay",
+            transportation_type="Private Cab & Nilgiri Toy Train",
+            meal_info="Breakfast & Evening High Tea",
+            activities_info="Ooty Lake Boating, Botanical Gardens, Tea Factory",
+            image="https://images.unsplash.com/photo-1589182373726-e4f658ab50f0?w=800&auto=format&fit=crop&q=80",
+            description="Unwind amid misty Nilgiri pine valleys with heritage toy train rides and aromatic tea tasting."
+        )
+        db.session.add_all([pkg_kerala, pkg_goa, pkg_manali, pkg_jaipur, pkg_ooty])
         db.session.commit()
 
         # Inclusions for Kerala Package
@@ -260,6 +276,8 @@ def seed_database():
             PackageInclusion(package_id=pkg_goa.id, description="Airport pickup and drop via private cab", type="inclusion"),
             PackageInclusion(package_id=pkg_goa.id, description="Sunset river cruise tickets on Mandovi river", type="inclusion"),
             PackageInclusion(package_id=pkg_goa.id, description="Motorized watersports fees", type="exclusion"),
+            PackageInclusion(package_id=pkg_ooty.id, description="2 Nights hillside estate stay with breakfast", type="inclusion"),
+            PackageInclusion(package_id=pkg_ooty.id, description="First-class Nilgiri Mountain Railway ride", type="inclusion"),
         ]
         db.session.add_all(inclusions)
         db.session.commit()
