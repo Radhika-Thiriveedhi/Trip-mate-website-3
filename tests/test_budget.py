@@ -46,3 +46,50 @@ def test_budget_and_expenses_tracking(app):
         assert summary['total_spent'] == 14000.0
         assert summary['remaining_budget'] == 11000.0
         assert summary['is_over_budget'] is False
+
+from datetime import timedelta
+from app.models import Expense
+
+
+def test_http_budget_add_and_delete_expense(app, client):
+    with app.app_context():
+        u = User(name="BudUser", email="buduser@test.com", role="traveler", status="active")
+        u.set_password("pass123")
+        db.session.add(u)
+        db.session.commit()
+        from app.services.itinerary_service import ItineraryService
+        t, _ = ItineraryService.create_trip(u.id, "Bud Trip", None, date.today() + timedelta(days=1), date.today() + timedelta(days=3), 10000.0)
+        tid = t.id
+
+    client.post('/auth/login', data={'email': 'buduser@test.com', 'password': 'pass123'})
+    res = client.post(f'/budget/trips/{tid}/expenses/add', data={
+        'category': 'Food',
+        'amount': 1500,
+        'description': 'Lunch Thali',
+        'expense_date': date.today().strftime('%Y-%m-%d')
+    }, follow_redirects=True)
+    assert b'Lunch Thali' in res.data
+
+    with app.app_context():
+        eid = Expense.query.filter_by(trip_id=tid).first().id
+
+    res_del = client.post(f'/budget/expenses/{eid}/delete', follow_redirects=True)
+    assert b'Expense entry deleted' in res_del.data
+
+
+def test_budget_pdf_export(app, client):
+    with app.app_context():
+        u = User(name="BudPDF", email="budpdf@test.com", role="traveler", status="active")
+        u.set_password("pass123")
+        db.session.add(u)
+        db.session.commit()
+        from app.services.itinerary_service import ItineraryService
+        t, _ = ItineraryService.create_trip(u.id, "PDF Trip", None, date.today() + timedelta(days=1), date.today() + timedelta(days=2), 15000.0)
+        BudgetService.add_expense(t.id, 'Food', 1200.0, 'Dinner', date.today())
+        tid = t.id
+
+    client.post('/auth/login', data={'email': 'budpdf@test.com', 'password': 'pass123'})
+    res = client.get(f'/budget/trips/{tid}/pdf')
+    assert res.status_code == 200
+    assert res.mimetype == 'application/pdf'
+    assert res.data.startswith(b'%PDF')
