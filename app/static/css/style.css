@@ -333,3 +333,7 @@ html {
   background-color: var(--tm-primary);
   border-color: var(--tm-primary);
 }
+
+.card-tm-static:hover {
+  transform: none;
+}
