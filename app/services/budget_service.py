@@ -60,3 +60,20 @@ class BudgetService:
             'category_breakdown': category_data,
             'categories_raw': by_category
         }
+
+
+    @staticmethod
+    def update_estimated_budget(trip_id, new_budget):
+        """Updates the target estimated budget for an existing trip."""
+        trip = db.session.get(Trip, trip_id)
+        if not trip or not trip.budget:
+            return False, "Trip budget record not found."
+        try:
+            val = float(new_budget)
+            if val <= 0:
+                return False, "Budget must be greater than zero."
+        except (ValueError, TypeError):
+            return False, "Invalid budget value."
+        trip.budget.estimated_budget = val
+        db.session.commit()
+        return True, None
