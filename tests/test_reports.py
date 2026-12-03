@@ -38,3 +38,17 @@ def test_report_service_real_revenue_metrics(app):
         assert admin_m['total_revenue'] == 20000.0
         assert agent_m['total_earnings'] == 20000.0
         assert agent_m['confirmed_bookings'] == 1
+
+
+def test_reports_dashboard_route(app):
+    client = app.test_client()
+    with app.app_context():
+        admin = User(name="RepAdmin", email="repadmin@test.com", role="admin", status="active")
+        admin.set_password("pass123")
+        db.session.add(admin)
+        db.session.commit()
+
+    client.post('/auth/login', data={'email': 'repadmin@test.com', 'password': 'pass123'})
+    res = client.get('/reports/dashboard')
+    assert res.status_code == 200
+    assert b'Executive Platform Reports' in res.data
