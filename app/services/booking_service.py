@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, date
 from app.extensions import db
 from app.models import Booking, BookingTraveler, Payment, Cancellation, TravelPackage, Notification
 from app.services.notification_service import create_notification
@@ -14,6 +14,9 @@ class BookingService:
         package = db.session.get(TravelPackage, package_id)
         if not package or not package.is_active:
             return None, "Selected travel package is unavailable."
+
+        if travel_date and travel_date < date.today():
+            return None, "Travel date cannot be in the past."
 
         count = len(travelers_data)
         if count <= 0:
