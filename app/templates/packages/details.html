@@ -142,6 +142,7 @@
             <span class="text-muted">Available Spots:</span>
             <strong class="text-success">{{ package.remaining_capacity }} of {{ package.capacity }} left</strong>
           </div>
+          <div class="progress my-2" style="height: 6px;"><div class="progress-bar" style="width: {{ package.occupancy_percent }}%; background-color: var(--tm-primary);"></div></div>
           <div class="d-flex justify-content-between small">
             <span class="text-muted">Confirmation:</span>
             <strong class="text-primary">Instant</strong>
@@ -158,6 +159,7 @@
 
         <div class="text-center mt-3">
           <small class="text-muted d-block"><i class="bi bi-shield-check text-success me-1"></i> Free cancellation up to 48 hours prior</small>
+          <a href="{{ url_for('reviews.add_review', package_id=package.id) }}" class="small d-inline-block mt-2">Rate this package</a>
         </div>
       </div>
     </div>
