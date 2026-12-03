@@ -14,3 +14,11 @@
 | `reviews` | `/reviews` | `/`, `/add` | Public / Login |
 | `agents` | `/agents` | `/dashboard`, `/packages`, `/bookings`, `/earnings` | Agent |
 | `admin` | `/admin` | `/dashboard`, `/users`, `/destinations`, `/analytics`, `/reviews` | Admin |
+
+## JSON API Endpoints
+- `GET /destinations/api/list` & `GET /destinations/api/popular`
+- `GET /packages/api/list` & `GET /packages/api/<id>`
+- `GET /hotels/api/list`
+- `GET /transportation/api/list`
+- `GET /traveler/api/summary`
+- `GET /itinerary/<trip_id>/summary`
