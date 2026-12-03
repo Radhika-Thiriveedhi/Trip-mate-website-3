@@ -112,7 +112,10 @@ def edit_package(package_id):
         pkg.duration_days = int(request.form.get('duration_days', 5))
         pkg.duration_nights = int(request.form.get('duration_nights', 4))
         pkg.price = float(request.form.get('price', 15000.0))
-        pkg.capacity = int(request.form.get('capacity', 20))
+        old_cap = pkg.capacity
+        new_cap = max(int(request.form.get('capacity', 20)), 1)
+        pkg.capacity = new_cap
+        pkg.remaining_capacity = max(pkg.remaining_capacity + (new_cap - old_cap), 0)
         pkg.accommodation_type = request.form.get('accommodation_type')
         pkg.transportation_type = request.form.get('transportation_type')
         pkg.meal_info = request.form.get('meal_info')
