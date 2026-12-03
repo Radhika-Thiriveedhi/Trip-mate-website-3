@@ -68,7 +68,11 @@ def booking_form(package_id):
 
     if request.method == 'POST':
         travel_date_str = request.form.get('travel_date')
-        travelers_count = int(request.form.get('travelers_count', 1))
+        try:
+            travelers_count = max(int(request.form.get('travelers_count', 1)), 1)
+        except (ValueError, TypeError):
+            flash('Invalid number of travelers.', 'danger')
+            return render_template('packages/booking_form.html', package=package)
         payment_method = request.form.get('payment_method', 'Card')
         special_requests = request.form.get('special_requests', '').strip()
 
