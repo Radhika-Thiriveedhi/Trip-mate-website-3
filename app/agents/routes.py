@@ -49,6 +49,10 @@ def create_package():
         if img_file and img_file.filename != '':
             image_url = save_uploaded_file(img_file, subfolder='packages')
 
+        if not title or price <= 0 or capacity <= 0:
+            flash('Title, positive price, and positive capacity are required.', 'danger')
+            return render_template('agents/create_package.html', destinations=destinations)
+
         pkg = TravelPackage(
             agent_id=current_user.id,
             destination_id=int(destination_id),
