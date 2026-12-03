@@ -345,3 +345,7 @@ a.badge-tm:hover {
   transform: translateY(-1px);
   box-shadow: var(--tm-shadow-sm);
 }
+
+.small, small {
+  line-height: 1.45;
+}
