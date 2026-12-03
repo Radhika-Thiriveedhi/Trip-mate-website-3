@@ -1,3 +1,4 @@
+from datetime import date
 from app.extensions import db
 from app.models import HotelReservation, RoomType, Payment, Cancellation
 from app.services.notification_service import create_notification
@@ -38,8 +39,14 @@ class AvailabilityService:
         if not room:
             return None, "Room type does not exist."
 
+        if check_in < date.today():
+            return None, "Check-in date cannot be in the past."
+
         if check_out <= check_in:
             return None, "Check-out date must be after check-in date."
+
+        if int(rooms_count) <= 0:
+            return None, "At least one room must be requested."
 
         is_avail, err = AvailabilityService.is_room_available(room_type_id, check_in, check_out, rooms_count)
         if not is_avail:
