@@ -48,7 +48,13 @@ def booking(transport_id):
 
     if request.method == 'POST':
         travel_date_str = request.form.get('travel_date')
-        passengers = int(request.form.get('passengers', 1))
+        try:
+            passengers = int(request.form.get('passengers', 1))
+            if passengers <= 0:
+                raise ValueError
+        except (ValueError, TypeError):
+            flash('Passenger count must be at least 1.', 'danger')
+            return render_template('transportation/booking.html', option=option)
 
         try:
             travel_date = datetime.strptime(travel_date_str, '%Y-%m-%d').date()
