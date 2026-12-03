@@ -35,3 +35,10 @@
     padding: 1.5rem;
   }
 }
+
+@media (max-width: 767.98px) {
+  .hero-floating-card {
+    position: static;
+    margin-top: 1rem;
+  }
+}
