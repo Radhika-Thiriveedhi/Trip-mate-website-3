@@ -26,6 +26,22 @@
     ]
   },
   {
+    "name": "Hyderabad",
+    "state": "Telangana",
+    "country": "India",
+    "category": "City",
+    "best_time_to_visit": "October - February",
+    "estimated_budget": 14000.0,
+    "image": "https://images.unsplash.com/photo-1572445271230-a78b5944a659?w=1000&auto=format&fit=crop&q=80",
+    "description": "City of Pearls blending Qutb Shahi monuments, Charminar bazaars, Golconda Fort, and authentic Hyderabadi biryani.",
+    "is_popular": true,
+    "is_recommended": true,
+    "places": [
+      {"place_name": "Charminar", "description": "Iconic 16th-century monument and bustling Laad Bazaar.", "timing": "9:30 AM - 5:30 PM", "entry_fee": 25.0},
+      {"place_name": "Golconda Fort", "description": "Historic hilltop citadel famed for acoustic architecture.", "timing": "9:00 AM - 5:30 PM", "entry_fee": 25.0}
+    ]
+  },
+  {
     "name": "Udaipur",
     "state": "Rajasthan",
     "country": "India",
