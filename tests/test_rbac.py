@@ -22,3 +22,13 @@ def app():
 @pytest.fixture
 def client(app):
     return app.test_client()
+
+
+def test_traveler_cannot_access_partner_or_admin_dashboards(client):
+    client.post('/auth/login', data={'email': 'traveler@rbac.test', 'password': 'pass123'})
+    for protected in ['/admin/dashboard', '/agents/dashboard', '/hotels/dashboard']:
+        res = client.get(protected, follow_redirects=False)
+        assert res.status_code == 302
+
+    res_admin = client.get('/admin/dashboard', follow_redirects=True)
+    assert b'Access denied' in res_admin.data
