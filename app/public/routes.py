@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request
+from flask import Blueprint, render_template, request, jsonify
 from app.models import Destination, TravelPackage, Review, Hotel, TransportOption
 
 public_bp = Blueprint('public', __name__)
@@ -31,3 +31,9 @@ def about():
 @public_bp.route('/contact')
 def contact():
     return render_template('contact.html')
+
+
+@public_bp.route('/health')
+def health():
+    """Health check endpoint returning service status."""
+    return jsonify({'status': 'ok', 'service': 'TripMate'}), 200
