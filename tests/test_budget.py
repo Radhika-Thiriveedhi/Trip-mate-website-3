@@ -104,3 +104,18 @@ def test_negative_budget_clamped_safely(app):
         from app.services.itinerary_service import ItineraryService
         t, _ = ItineraryService.create_trip(u.id, "Clamp Trip", None, date.today(), date.today(), -500.0)
         assert t.budget.estimated_budget == 500.0
+
+
+def test_http_empty_expense_description_rejected(app, client):
+    with app.app_context():
+        u = User(name="EmptyDescU", email="emptydescu@example.com", role="traveler", status="active")
+        u.set_password("pass123")
+        db.session.add(u)
+        db.session.commit()
+        from app.services.itinerary_service import ItineraryService
+        t, _ = ItineraryService.create_trip(u.id, "Empty Desc Trip", None, date.today() + timedelta(days=1), date.today() + timedelta(days=2), 10000.0)
+        tid = t.id
+
+    client.post('/auth/login', data={'email': 'emptydescu@example.com', 'password': 'pass123'})
+    res = client.post(f'/budget/trips/{tid}/expenses/add', data={'category': 'Food', 'amount': 500, 'description': '   '}, follow_redirects=True)
+    assert b'description is required' in res.data
