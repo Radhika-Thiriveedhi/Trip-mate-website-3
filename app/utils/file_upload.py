@@ -22,6 +22,9 @@ def save_uploaded_file(file, subfolder='profiles'):
     if not allowed_file(file.filename):
         return None
 
+    if subfolder not in ALLOWED_SUBFOLDERS:
+        subfolder = 'profiles'
+
     filename = secure_filename(file.filename)
     unique_name = f"{uuid.uuid4().hex[:12]}_{filename}"
     
