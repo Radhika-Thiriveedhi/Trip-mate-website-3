@@ -103,3 +103,16 @@ def test_http_package_checkout_and_confirmation(app, client):
     assert b'TRP-' in res.data
     with app.app_context():
         assert db.session.get(TravelPackage, pid).remaining_capacity == 3
+
+
+def test_bookings_list_view(app, client):
+    with app.app_context():
+        traveler = User(name="ListTrav", email="listtrav@test.com", role="traveler")
+        traveler.set_password("pass123")
+        db.session.add(traveler)
+        db.session.commit()
+
+    client.post('/auth/login', data={'email': 'listtrav@test.com', 'password': 'pass123'})
+    res = client.get('/bookings/')
+    assert res.status_code == 200
+    assert b'Package Bookings' in res.data
