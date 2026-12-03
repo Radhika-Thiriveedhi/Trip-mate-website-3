@@ -83,3 +83,45 @@ def test_inactive_package_hidden(app, client):
 
     res = client.get('/packages/')
     assert b'Hidden Package' not in res.data
+
+
+def test_packages_filter_by_price_and_query(app, client):
+    with app.app_context():
+        agent = User(name="Agent Four", email="agent4@test.com", role="agent")
+        agent.set_password("pass123")
+        dest = Destination(name="Goa", state="Goa", category="Beach", description="Sun")
+        db.session.add_all([agent, dest])
+        db.session.commit()
+
+        p1 = TravelPackage(agent_id=agent.id, destination_id=dest.id, title="Budget Goa", price=10000, capacity=10, remaining_capacity=10)
+        p2 = TravelPackage(agent_id=agent.id, destination_id=dest.id, title="Luxury Goa", price=45000, capacity=10, remaining_capacity=10)
+        db.session.add_all([p1, p2])
+        db.session.commit()
+
+    res = client.get('/packages/?max_price=15000')
+    assert b'Budget Goa' in res.data
+    assert b'Luxury Goa' not in res.data
+
+from app.models import PackageInclusion
+
+
+def test_package_details_renders_inclusions(app, client):
+    with app.app_context():
+        agent = User(name="Agent Five", email="agent5@test.com", role="agent")
+        agent.set_password("pass123")
+        dest = Destination(name="Ooty", state="TN", category="Hill Station", description="Hills")
+        db.session.add_all([agent, dest])
+        db.session.commit()
+
+        pkg = TravelPackage(agent_id=agent.id, destination_id=dest.id, title="Ooty Tea Tour", price=12500, capacity=10, remaining_capacity=10)
+        db.session.add(pkg)
+        db.session.flush()
+        inc = PackageInclusion(package_id=pkg.id, description="Toy Train Tickets", type="inclusion")
+        db.session.add(inc)
+        db.session.commit()
+        pid = pkg.id
+
+    res = client.get(f'/packages/{pid}')
+    assert res.status_code == 200
+    assert b'Ooty Tea Tour' in res.data
+    assert b'Toy Train Tickets' in res.data
