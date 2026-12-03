@@ -51,7 +51,7 @@ class BookingService:
             traveler_entry = BookingTraveler(
                 booking_id=booking.id,
                 traveler_name=t.get('name', 'Guest'),
-                age=int(t.get('age', 25)),
+                age=max(min(int(t.get('age', 25) or 25), 115), 1),
                 gender=t.get('gender', 'Not Specified'),
                 contact_number=t.get('phone', '')
             )
