@@ -13,7 +13,8 @@
       </div>
       <div class="col-lg-6">
         <form method="GET" class="d-flex gap-2 justify-content-lg-end">
-          <input type="text" name="q" class="form-control" placeholder="Search hotel name..." value="{{ search_query or '' }}" style="max-width: 220px;">
+          <input type="text" name="q" class="form-control" placeholder="Search hotel name..." value="{{ search_query or '' }}" style="max-width: 180px;">
+          <input type="number" name="max_price" class="form-control" placeholder="Max ₹/nt" value="{{ max_price or '' }}" style="max-width: 120px;">
           <select name="city" class="form-select" onchange="this.form.submit()" style="max-width: 170px;">
             <option value="">All Cities</option>
             {% for c in cities %}
