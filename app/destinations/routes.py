@@ -95,3 +95,16 @@ def api_list():
         'estimated_budget': d.estimated_budget,
         'average_rating': d.average_rating
     } for d in items])
+
+
+@destinations_bp.route('/api/popular')
+def api_popular():
+    """Return popular destinations as JSON."""
+    items = Destination.query.filter_by(is_popular=True).order_by(Destination.name).all()
+    return jsonify([{
+        'id': d.id,
+        'name': d.name,
+        'state': d.state,
+        'category': d.category,
+        'estimated_budget': d.estimated_budget
+    } for d in items])

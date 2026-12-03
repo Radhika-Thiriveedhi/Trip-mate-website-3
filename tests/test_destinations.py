@@ -126,3 +126,16 @@ def test_wishlist_single_record_invariant(app, client):
     client.post(f'/destinations/{did}/favorite')
     with app.app_context():
         assert Favorite.query.filter_by(traveler_id=uid, destination_id=did).count() == 1
+
+
+def test_destinations_api_popular(app, client):
+    with app.app_context():
+        db.session.add(Destination(name="GoaPop", state="Goa", category="Beach", description="Beach", is_popular=True))
+        db.session.add(Destination(name="QuietTown", state="HP", category="Mountain", description="Quiet", is_popular=False))
+        db.session.commit()
+
+    res = client.get('/destinations/api/popular')
+    assert res.status_code == 200
+    names = [item['name'] for item in res.get_json()]
+    assert 'GoaPop' in names
+    assert 'QuietTown' not in names
