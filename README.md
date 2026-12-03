@@ -129,3 +129,8 @@ pytest -v
 2. **Capacity Enforcement**: A traveler cannot book a package if spots are insufficient; cancelling automatically restores the spots.
 3. **Room Availability**: Overlapping check-in and check-out dates are checked against active room inventory to prevent double-booking.
 4. **Budget Accounting**: Real expense logs calculate live remaining balances against estimated budgets across 6 categories.
+
+---
+
+## 📚 Additional Documentation
+- [System Architecture & ERD](docs/ARCHITECTURE.md)
