@@ -47,3 +47,33 @@ def test_user_registration_and_login(client):
     }, follow_redirects=True)
     assert res.status_code == 200
     assert b'Traveler Portal' in res.data or b'Overview' in res.data
+
+
+def test_duplicate_email_rejected(client):
+    payload = {
+        'name': 'User One',
+        'email': 'dup@example.com',
+        'password': 'password123',
+        'confirm_password': 'password123',
+        'role': 'traveler'
+    }
+    client.post('/auth/register', data=payload, follow_redirects=True)
+    client.get('/auth/logout')
+    res = client.post('/auth/register', data=payload, follow_redirects=True)
+    assert res.status_code == 200
+    assert User.query.filter_by(email='dup@example.com').count() == 1
+
+
+def test_invalid_password_login(app, client):
+    with app.app_context():
+        u = User(name='Auth User', email='authcheck@example.com', role='traveler', status='active')
+        u.set_password('secret123')
+        db.session.add(u)
+        db.session.commit()
+
+    res = client.post('/auth/login', data={
+        'email': 'authcheck@example.com',
+        'password': 'wrongpassword'
+    }, follow_redirects=True)
+    assert res.status_code == 200
+    assert b'Invalid email or password' in res.data
