@@ -85,3 +85,23 @@ def test_end_date_before_start_date_rejected(app):
         )
         assert trip is None
         assert "earlier" in err.lower()
+
+
+def test_http_itinerary_create_and_edit(app, client):
+    with app.app_context():
+        u = User(name="ItinHTTP", email="itinhttp@test.com", role="traveler", status="active")
+        u.set_password("pass123")
+        db.session.add(u)
+        db.session.commit()
+
+    client.post('/auth/login', data={'email': 'itinhttp@test.com', 'password': 'pass123'})
+    s = (date.today() + timedelta(days=10)).strftime('%Y-%m-%d')
+    e = (date.today() + timedelta(days=12)).strftime('%Y-%m-%d')
+    res = client.post('/itinerary/create', data={'title': 'Coorg Coffee Run', 'start_date': s, 'end_date': e, 'estimated_budget': 18000}, follow_redirects=True)
+    assert b'Coorg Coffee Run' in res.data
+
+    with app.app_context():
+        tid = Trip.query.filter_by(title='Coorg Coffee Run').first().id
+
+    res_edit = client.post(f'/itinerary/{tid}/edit', data={'title': 'Coorg Updated', 'start_date': s, 'end_date': e, 'estimated_budget': 22000}, follow_redirects=True)
+    assert b'Coorg Updated' in res_edit.data
