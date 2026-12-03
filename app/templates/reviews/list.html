@@ -16,6 +16,11 @@
     {% endif %}
   </div>
 
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <a href="{{ url_for('reviews.list_reviews') }}" class="btn btn-sm {% if not min_rating %}btn-tm-primary{% else %}btn-outline-secondary bg-white border-0{% endif %} rounded-pill px-3">All Ratings</a>
+    <a href="{{ url_for('reviews.list_reviews', min_rating=5) }}" class="btn btn-sm {% if min_rating == '5' %}btn-tm-primary{% else %}btn-outline-secondary bg-white border-0{% endif %} rounded-pill px-3">5 Stars Only</a>
+    <a href="{{ url_for('reviews.list_reviews', min_rating=4) }}" class="btn btn-sm {% if min_rating == '4' %}btn-tm-primary{% else %}btn-outline-secondary bg-white border-0{% endif %} rounded-pill px-3">4+ Stars</a>
+  </div>
   {% if reviews %}
     <div class="row g-4">
       {% for rev in reviews %}
