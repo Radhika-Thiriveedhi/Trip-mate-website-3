@@ -14,3 +14,8 @@ def create_notification(user_id, title, message, category='info', link=None):
     )
     db.session.add(notif)
     return notif
+
+
+def get_unread_count(user_id):
+    """Returns total unread notification count for a user."""
+    return Notification.query.filter_by(user_id=user_id, is_read=False).count()
