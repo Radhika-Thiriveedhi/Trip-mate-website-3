@@ -51,3 +51,18 @@ def test_transportation_seat_booking_and_exhaustion(app, client):
 
     res_fail = client.post(f'/transportation/{tid}/book', data={'travel_date': future, 'passengers': 1}, follow_redirects=True)
     assert b'Only 0 seats remaining' in res_fail.data
+
+
+def test_transportation_past_date_rejected(app, client):
+    with app.app_context():
+        u = User(name="PastTrans", email="pasttrans@example.com", role="traveler", status="active")
+        u.set_password("pass123")
+        t = TransportOption(provider_name="Express", type="Bus", source="Pune", destination="Goa", price=1200, capacity=20, remaining_seats=20)
+        db.session.add_all([u, t])
+        db.session.commit()
+        tid = t.id
+
+    client.post('/auth/login', data={'email': 'pasttrans@example.com', 'password': 'pass123'})
+    past_date = (date.today() - timedelta(days=1)).strftime('%Y-%m-%d')
+    res = client.post(f'/transportation/{tid}/book', data={'travel_date': past_date, 'passengers': 1}, follow_redirects=True)
+    assert b'cannot be in the past' in res.data
