@@ -29,3 +29,22 @@ def test_review_ratings(app):
 
         assert dest.review_count == 2
         assert dest.average_rating == 4.5
+
+
+def test_http_submit_review(app, client):
+    with app.app_context():
+        u = User(name="RevUser", email="revuser@test.com", role="traveler", status="active")
+        u.set_password("pass123")
+        d = Destination(name="Kerala", state="Kerala", category="Nature", description="Backwaters")
+        db.session.add_all([u, d])
+        db.session.commit()
+        did = d.id
+
+    client.post('/auth/login', data={'email': 'revuser@test.com', 'password': 'pass123'})
+    res = client.post('/reviews/add', data={
+        'destination_id': did,
+        'rating': 5,
+        'comment': 'Unforgettable backwater stay!'
+    }, follow_redirects=True)
+    assert res.status_code == 200
+    assert b'Unforgettable backwater stay!' in res.data
