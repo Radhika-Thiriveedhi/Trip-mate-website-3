@@ -37,3 +37,21 @@ def test_notification_mark_single_read(app, client):
     assert res.status_code == 302
     with app.app_context():
         assert get_unread_count(uid) == 0
+
+
+def test_notification_mark_all_read(app, client):
+    with app.app_context():
+        u = User(name="BulkNotif", email="bulknotif@test.com", role="traveler", status="active")
+        u.set_password("pass123")
+        db.session.add(u)
+        db.session.commit()
+        create_notification(u.id, "Alert 1", "Message 1")
+        create_notification(u.id, "Alert 2", "Message 2")
+        db.session.commit()
+        uid = u.id
+
+    client.post('/auth/login', data={'email': 'bulknotif@test.com', 'password': 'pass123'})
+    res = client.post('/notifications/mark-all-read', follow_redirects=True)
+    assert b'All notifications marked as read' in res.data
+    with app.app_context():
+        assert get_unread_count(uid) == 0
