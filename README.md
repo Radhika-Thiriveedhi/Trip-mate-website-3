@@ -135,3 +135,4 @@ pytest -v
 ## 📚 Additional Documentation
 - [System Architecture & ERD](docs/ARCHITECTURE.md)
 - [Routes & API Reference](docs/ROUTES.md)
+- [4-Role Workflows Guide](docs/WORKFLOWS.md)
