@@ -1,5 +1,5 @@
 from datetime import datetime
-from flask import Blueprint, render_template, request, redirect, url_for, flash
+from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify
 from flask_login import login_required, current_user
 from app.extensions import db
 from app.models import TravelPackage, Destination, Review
@@ -114,3 +114,17 @@ def booking_form(package_id):
         return redirect(url_for('bookings.confirmation', booking_id=booking.id))
 
     return render_template('packages/booking_form.html', package=package)
+
+
+@packages_bp.route('/api/list')
+def api_list():
+    """Return active travel packages as JSON."""
+    pkgs = TravelPackage.query.filter_by(is_active=True).all()
+    return jsonify([{
+        'id': p.id,
+        'title': p.title,
+        'destination': p.destination.name if p.destination else None,
+        'duration': p.duration_display,
+        'price': p.price,
+        'remaining_capacity': p.remaining_capacity
+    } for p in pkgs])
