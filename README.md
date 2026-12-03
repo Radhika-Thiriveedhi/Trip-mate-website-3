@@ -146,3 +146,6 @@ pytest -v
   ```bash
   python scripts/import_destinations.py
   ```
+
+## 🧪 Automated Test Coverage
+Test modules under `tests/` verify Authentication, RBAC, Destinations, Packages, Bookings & Cancellations, Itineraries, Hotel Overlap Availability, Transportation, Budgets & PDFs, Reviews, Notifications, Admin Governance, and Reports.
