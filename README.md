@@ -136,3 +136,13 @@ pytest -v
 - [System Architecture & ERD](docs/ARCHITECTURE.md)
 - [Routes & API Reference](docs/ROUTES.md)
 - [4-Role Workflows Guide](docs/WORKFLOWS.md)
+
+---
+
+## 📄 PDF Exports & Data Import
+- **Booking Voucher PDF**: Click **Download PDF** on any booking detail page (`/bookings/<id>/pdf`).
+- **Expense Report PDF**: Click **Export PDF** on the Trip Budget dashboard or expenses page (`/budget/trips/<id>/pdf`).
+- **Import Destinations CLI**:
+  ```bash
+  python scripts/import_destinations.py
+  ```
