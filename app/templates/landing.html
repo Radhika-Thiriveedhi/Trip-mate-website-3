@@ -236,6 +236,29 @@
   </div>
 </section>
 
+<!-- Traveler Testimonials -->
+{% if testimonials %}
+<section class="py-5">
+  <div class="container py-4">
+    <div class="text-center mb-5">
+      <span class="badge-tm badge-tm-amber mb-2">Verified Reviews</span>
+      <h2 class="fw-bold">Stories from Our Travelers</h2>
+    </div>
+    <div class="row g-4">
+      {% for t in testimonials %}
+        <div class="col-md-4">
+          <div class="card-tm p-4 h-100">
+            <div class="star-rating mb-2">{% for i in range(t.rating) %}<i class="bi bi-star-fill text-warning"></i>{% endfor %}</div>
+            <p class="text-muted small mb-3">"{{ t.comment }}"</p>
+            <div class="fw-bold small text-dark">&mdash; {{ t.traveler.name }}</div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
 <!-- Call to Action Banner -->
 <section class="py-5" style="background: linear-gradient(135deg, var(--tm-dark), #263238); color: white;">
   <div class="container py-4 text-center">

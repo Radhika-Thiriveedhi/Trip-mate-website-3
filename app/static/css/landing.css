@@ -154,3 +154,8 @@
 .max-w-600 {
   max-width: 600px;
 }
+
+.testimonial-quote {
+  font-style: italic;
+  color: var(--tm-slate);
+}
