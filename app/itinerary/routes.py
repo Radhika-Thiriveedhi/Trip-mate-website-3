@@ -227,3 +227,20 @@ def update_status(trip_id):
         db.session.commit()
         flash(f'Trip status updated to {new_status}.', 'success')
     return redirect(url_for('itinerary.details', trip_id=trip.id))
+
+
+@itinerary_bp.route('/<int:trip_id>/summary')
+@login_required
+def trip_summary(trip_id):
+    """Return JSON completion and expense summary for a trip."""
+    trip = db.get_or_404(Trip, trip_id)
+    if trip.traveler_id != current_user.id and not current_user.is_admin:
+        return jsonify({'error': 'Unauthorized'}), 403
+    return jsonify({
+        'id': trip.id,
+        'title': trip.title,
+        'duration_days': trip.duration_days,
+        'completion_percentage': trip.completion_percentage,
+        'total_expense': trip.total_expense,
+        'status': trip.status,
+    })
