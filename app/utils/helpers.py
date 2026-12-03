@@ -29,3 +29,11 @@ def generate_reference(prefix='TRP'):
     """Generates unique human-readable tracking reference"""
     token = uuid.uuid4().hex[:8].upper()
     return f"{prefix}-{token}"
+
+
+def truncate_text(text, max_len=120):
+    """Truncates long descriptions with ellipsis cleanly."""
+    if not text:
+        return ""
+    text = str(text).strip()
+    return text if len(text) <= max_len else text[:max_len - 3].rstrip() + "..."
