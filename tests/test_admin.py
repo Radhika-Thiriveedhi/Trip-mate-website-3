@@ -36,3 +36,23 @@ def test_admin_toggle_user_status_and_self_guard(app, client):
 
     res_self = client.post(f'/admin/users/{aid}/toggle-status', follow_redirects=True)
     assert b'cannot deactivate your own' in res_self.data
+
+
+def test_admin_create_destination_and_analytics(app, client):
+    with app.app_context():
+        admin = User(name="Adm2", email="adm2@test.com", role="admin", status="active")
+        admin.set_password("pass123")
+        db.session.add(admin)
+        db.session.commit()
+
+    client.post('/auth/login', data={'email': 'adm2@test.com', 'password': 'pass123'})
+    res = client.post('/admin/destinations/create', data={
+        'name': 'Munnar',
+        'state': 'Kerala',
+        'category': 'Hill Station',
+        'estimated_budget': 16000,
+        'description': 'Tea mountains'
+    }, follow_redirects=True)
+    assert b'Munnar' in res.data
+    assert client.get('/admin/analytics').status_code == 200
+    assert client.get('/admin/transportation').status_code == 200
