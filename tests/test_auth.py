@@ -47,3 +47,18 @@ def test_user_registration_and_login(client):
     }, follow_redirects=True)
     assert res.status_code == 200
     assert b'Traveler Portal' in res.data or b'Overview' in res.data
+
+
+def test_duplicate_email_rejected(client):
+    payload = {
+        'name': 'User One',
+        'email': 'dup@example.com',
+        'password': 'password123',
+        'confirm_password': 'password123',
+        'role': 'traveler'
+    }
+    client.post('/auth/register', data=payload, follow_redirects=True)
+    client.get('/auth/logout')
+    res = client.post('/auth/register', data=payload, follow_redirects=True)
+    assert res.status_code == 200
+    assert User.query.filter_by(email='dup@example.com').count() == 1
