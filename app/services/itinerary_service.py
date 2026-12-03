@@ -41,6 +41,9 @@ class ItineraryService:
     @staticmethod
     def add_activity(trip_id, day_number, activity, location=None, start_time="09:00 AM", notes=None):
         """Adds a day-wise activity to an itinerary."""
+        if not activity or not str(activity).strip():
+            return None, "Activity description is required."
+
         trip = db.session.get(Trip, trip_id)
         if not trip:
             return None, "Trip not found."
