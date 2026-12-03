@@ -342,7 +342,17 @@ def seed_database():
             amenities="Lake View, Traditional Open-to-Sky Bath, King Bed, Butler Service",
             image="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=600&auto=format&fit=crop&q=80"
         )
-        db.session.add_all([room_goa_deluxe, room_kerala_villa])
+        room_jaipur_suite = RoomType(
+            hotel_id=hotel_jaipur.id,
+            room_name="Maharaja Courtyard Suite",
+            price_per_night=4900.0,
+            capacity=2,
+            total_rooms=8,
+            available_rooms=8,
+            amenities="Four-Poster Bed, Courtyard Balcony, Breakfast Included, WiFi",
+            image="https://images.unsplash.com/photo-1618773928121-c32242e63f39?w=600&auto=format&fit=crop&q=80"
+        )
+        db.session.add_all([room_goa_deluxe, room_kerala_villa, room_jaipur_suite])
         db.session.commit()
 
         print("Seeding Intercity Transportation Options...")
