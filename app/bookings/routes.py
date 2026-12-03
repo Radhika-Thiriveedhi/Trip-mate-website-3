@@ -10,18 +10,21 @@ bookings_bp = Blueprint('bookings', __name__, url_prefix='/bookings')
 @bookings_bp.route('/')
 @login_required
 def list_bookings():
+    status_filter = request.args.get('status', '').strip()
+    query = None
     if current_user.is_traveler:
-        bookings = Booking.query.filter_by(traveler_id=current_user.id).order_by(Booking.booking_date.desc()).all()
+        query = Booking.query.filter_by(traveler_id=current_user.id)
     elif current_user.is_admin:
-        bookings = Booking.query.order_by(Booking.booking_date.desc()).all()
+        query = Booking.query
     elif current_user.is_agent:
-        # Agency packages
         pkg_ids = [p.id for p in current_user.packages_created.all()]
-        bookings = Booking.query.filter(Booking.package_id.in_(pkg_ids)).order_by(Booking.booking_date.desc()).all() if pkg_ids else []
-    else:
-        bookings = []
+        query = Booking.query.filter(Booking.package_id.in_(pkg_ids)) if pkg_ids else None
 
-    return render_template('bookings/list.html', bookings=bookings)
+    if query is not None and status_filter in ['Confirmed', 'Pending', 'Cancelled', 'Completed', 'Rejected']:
+        query = query.filter_by(status=status_filter)
+
+    bookings = query.order_by(Booking.booking_date.desc()).all() if query is not None else []
+    return render_template('bookings/list.html', bookings=bookings, selected_status=status_filter)
 
 
 @bookings_bp.route('/<int:booking_id>')
