@@ -22,10 +22,10 @@
       <div class="col-lg-5 p-4 p-md-5 d-flex flex-column justify-content-between bg-white">
         <div>
           <div class="d-flex justify-content-between align-items-center mb-2">
-            <span class="badge-tm badge-tm-terracotta">{{ destination.category }}</span>
+            <a href="{{ url_for('destinations.by_category', category_name=destination.category) }}" class="badge-tm badge-tm-terracotta">{{ destination.category }}</a>
             {% if current_user.is_authenticated %}
               <form action="{{ url_for('destinations.toggle_favorite', dest_id=destination.id) }}" method="POST">
-                <button type="submit" class="btn btn-sm {% if is_favorited %}btn-danger text-white{% else %}btn-outline-danger{% endif %} rounded-circle" title="Add to Wishlist">
+                <button type="submit" class="btn btn-sm {% if is_favorited %}btn-danger text-white{% else %}btn-outline-danger{% endif %} rounded-circle" title="Add to Wishlist" aria-label="Toggle wishlist">
                   <i class="bi bi-heart-fill"></i>
                 </button>
               </form>
