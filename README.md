@@ -149,3 +149,4 @@ pytest -v
 
 ## 🧪 Automated Test Coverage
 Test modules under `tests/` verify Authentication, RBAC, Destinations, Packages, Bookings & Cancellations, Itineraries, Hotel Overlap Availability, Transportation, Budgets & PDFs, Reviews, Notifications, Admin Governance, and Reports.
+- [Release Changelog (v1.0.0)](CHANGELOG.md)
