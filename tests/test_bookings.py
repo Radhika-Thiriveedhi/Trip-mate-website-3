@@ -71,3 +71,35 @@ def test_package_booking_capacity_and_pricing(app):
         assert pkg.remaining_capacity == 2
         assert booking.status == 'Cancelled'
         assert booking.cancellation.refund_amount == 27000.0  # 90%
+
+
+def test_http_package_checkout_and_confirmation(app, client):
+    with app.app_context():
+        agent = User(name="AgentB", email="agentb@test.com", role="agent")
+        agent.set_password("pass123")
+        traveler = User(name="TravB", email="travb@test.com", role="traveler")
+        traveler.set_password("pass123")
+        dest = Destination(name="Goa", state="Goa", description="Beach")
+        db.session.add_all([agent, traveler, dest])
+        db.session.commit()
+
+        pkg = TravelPackage(agent_id=agent.id, destination_id=dest.id, title="Goa Express", price=12000.0, capacity=5, remaining_capacity=5)
+        db.session.add(pkg)
+        db.session.commit()
+        pid = pkg.id
+
+    client.post('/auth/login', data={'email': 'travb@test.com', 'password': 'pass123'})
+    future_date = (date.today() + timedelta(days=15)).strftime('%Y-%m-%d')
+    res = client.post(f'/packages/{pid}/book', data={
+        'travel_date': future_date,
+        'travelers_count': 2,
+        'payment_method': 'UPI',
+        'traveler_name_0': 'Alice',
+        'traveler_age_0': 29,
+        'traveler_name_1': 'Bob',
+        'traveler_age_1': 31
+    }, follow_redirects=True)
+    assert res.status_code == 200
+    assert b'TRP-' in res.data
+    with app.app_context():
+        assert db.session.get(TravelPackage, pid).remaining_capacity == 3
