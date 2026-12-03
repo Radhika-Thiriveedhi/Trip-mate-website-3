@@ -94,3 +94,50 @@ def test_public_hotels_filter(app, client):
     res = client.get('/hotels/?city=Goa')
     assert b'Goa Stay' in res.data
     assert b'Jaipur Fort Stay' not in res.data
+
+
+def test_non_overlapping_hotel_reservations_allowed(app):
+    with app.app_context():
+        partner = User(name="NonOvPart", email="nonov@test.com", role="hotel")
+        partner.set_password("pass")
+        trav = User(name="NonOvTrav", email="nonovt@test.com", role="traveler")
+        trav.set_password("pass")
+        db.session.add_all([partner, trav])
+        db.session.commit()
+
+        hotel = Hotel(partner_id=partner.id, name="Back2Back", address="Rd", city="Goa", state="Goa")
+        db.session.add(hotel)
+        db.session.commit()
+        room = RoomType(hotel_id=hotel.id, room_name="Standard", price_per_night=2000.0, capacity=2, total_rooms=1, available_rooms=1)
+        db.session.add(room)
+        db.session.commit()
+
+        r1, err1 = AvailabilityService.book_hotel_room(trav.id, room.id, date.today() + timedelta(days=2), date.today() + timedelta(days=4), 1)
+        r2, err2 = AvailabilityService.book_hotel_room(trav.id, room.id, date.today() + timedelta(days=4), date.today() + timedelta(days=6), 1)
+        assert err1 is None and r1 is not None
+        assert err2 is None and r2 is not None
+
+
+def test_cancel_hotel_reservation_frees_room(app):
+    with app.app_context():
+        partner = User(name="CanPart", email="canpart@test.com", role="hotel")
+        partner.set_password("pass")
+        trav = User(name="CanTrav", email="cantrav@test.com", role="traveler")
+        trav.set_password("pass")
+        db.session.add_all([partner, trav])
+        db.session.commit()
+        hotel = Hotel(partner_id=partner.id, name="FreeRoom", address="Rd", city="Ooty", state="TN")
+        db.session.add(hotel)
+        db.session.commit()
+        room = RoomType(hotel_id=hotel.id, room_name="Cottage", price_per_night=3000.0, capacity=2, total_rooms=1, available_rooms=1)
+        db.session.add(room)
+        db.session.commit()
+
+        d1 = date.today() + timedelta(days=5)
+        d2 = date.today() + timedelta(days=7)
+        res1, _ = AvailabilityService.book_hotel_room(trav.id, room.id, d1, d2, 1)
+        ok, err = AvailabilityService.cancel_hotel_reservation(res1.id, trav.id, "Change of plans")
+        assert ok is True and err is None
+
+        res2, err2 = AvailabilityService.book_hotel_room(trav.id, room.id, d1, d2, 1)
+        assert err2 is None and res2 is not None
