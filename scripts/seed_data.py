@@ -276,6 +276,8 @@ def seed_database():
             PackageInclusion(package_id=pkg_goa.id, description="Airport pickup and drop via private cab", type="inclusion"),
             PackageInclusion(package_id=pkg_goa.id, description="Sunset river cruise tickets on Mandovi river", type="inclusion"),
             PackageInclusion(package_id=pkg_goa.id, description="Motorized watersports fees", type="exclusion"),
+            PackageInclusion(package_id=pkg_ooty.id, description="2 Nights hillside estate stay with breakfast", type="inclusion"),
+            PackageInclusion(package_id=pkg_ooty.id, description="First-class Nilgiri Mountain Railway ride", type="inclusion"),
         ]
         db.session.add_all(inclusions)
         db.session.commit()
