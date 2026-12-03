@@ -85,3 +85,46 @@ def test_end_date_before_start_date_rejected(app):
         )
         assert trip is None
         assert "earlier" in err.lower()
+
+
+def test_http_itinerary_create_and_edit(app, client):
+    with app.app_context():
+        u = User(name="ItinHTTP", email="itinhttp@test.com", role="traveler", status="active")
+        u.set_password("pass123")
+        db.session.add(u)
+        db.session.commit()
+
+    client.post('/auth/login', data={'email': 'itinhttp@test.com', 'password': 'pass123'})
+    s = (date.today() + timedelta(days=10)).strftime('%Y-%m-%d')
+    e = (date.today() + timedelta(days=12)).strftime('%Y-%m-%d')
+    res = client.post('/itinerary/create', data={'title': 'Coorg Coffee Run', 'start_date': s, 'end_date': e, 'estimated_budget': 18000}, follow_redirects=True)
+    assert b'Coorg Coffee Run' in res.data
+
+    with app.app_context():
+        tid = Trip.query.filter_by(title='Coorg Coffee Run').first().id
+
+    res_edit = client.post(f'/itinerary/{tid}/edit', data={'title': 'Coorg Updated', 'start_date': s, 'end_date': e, 'estimated_budget': 22000}, follow_redirects=True)
+    assert b'Coorg Updated' in res_edit.data
+
+
+def test_http_activity_add_delete_and_trip_delete(app, client):
+    with app.app_context():
+        u = User(name="ItinAct", email="itinact@test.com", role="traveler", status="active")
+        u.set_password("pass123")
+        db.session.add(u)
+        db.session.commit()
+        t, _ = ItineraryService.create_trip(u.id, "Ooty Escape", None, date.today() + timedelta(days=3), date.today() + timedelta(days=4))
+        tid = t.id
+
+    client.post('/auth/login', data={'email': 'itinact@test.com', 'password': 'pass123'})
+    res_add = client.post(f'/itinerary/{tid}/activity/add', data={'day_number': 1, 'activity': 'Botanical Garden', 'start_time': '10:00 AM'}, follow_redirects=True)
+    assert b'Botanical Garden' in res_add.data
+
+    with app.app_context():
+        iid = Itinerary.query.filter_by(trip_id=tid).first().id
+
+    res_del_act = client.post(f'/itinerary/activity/{iid}/delete', follow_redirects=True)
+    assert b'Activity removed' in res_del_act.data
+
+    res_del_trip = client.post(f'/itinerary/{tid}/delete', follow_redirects=True)
+    assert b'deleted' in res_del_trip.data
