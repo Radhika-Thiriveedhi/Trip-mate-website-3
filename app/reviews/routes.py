@@ -8,8 +8,12 @@ reviews_bp = Blueprint('reviews', __name__, url_prefix='/reviews')
 
 @reviews_bp.route('/')
 def list_reviews():
-    all_reviews = Review.query.order_by(Review.created_at.desc()).all()
-    return render_template('reviews/list.html', reviews=all_reviews)
+    min_rating = request.args.get('min_rating')
+    query = Review.query
+    if min_rating and min_rating.isdigit():
+        query = query.filter(Review.rating >= int(min_rating))
+    all_reviews = query.order_by(Review.created_at.desc()).all()
+    return render_template('reviews/list.html', reviews=all_reviews, min_rating=min_rating)
 
 
 @reviews_bp.route('/add', methods=['GET', 'POST'])
