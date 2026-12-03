@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash
+from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify
 from flask_login import login_required, current_user
 from app.extensions import db
 from app.models import Trip, Booking, Favorite, HotelReservation, Review, TransportBooking
@@ -102,3 +102,16 @@ def transport_bookings():
 def my_reviews():
     reviews = Review.query.filter_by(traveler_id=current_user.id).order_by(Review.created_at.desc()).all()
     return render_template('traveler/reviews.html', reviews=reviews)
+
+
+@traveler_bp.route('/api/summary')
+@login_required
+@traveler_required
+def api_summary():
+    """Return JSON summary counts for authenticated traveler."""
+    return jsonify({
+        'trips': Trip.query.filter_by(traveler_id=current_user.id).count(),
+        'bookings': Booking.query.filter_by(traveler_id=current_user.id).count(),
+        'hotel_reservations': HotelReservation.query.filter_by(traveler_id=current_user.id).count(),
+        'favorites': Favorite.query.filter_by(traveler_id=current_user.id).count(),
+    })
