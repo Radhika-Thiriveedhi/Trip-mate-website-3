@@ -71,3 +71,29 @@ def test_destination_favorite_toggle(app, client):
     assert b'wishlist' in res1.data
     res2 = client.post(f'/destinations/{dest_id}/favorite', follow_redirects=True)
     assert b'Removed Jaipur' in res2.data
+
+
+def test_destination_category_route(app, client):
+    with app.app_context():
+        d1 = Destination(name="Kovalam", state="Kerala", category="Beach", description="Lighthouse beach")
+        d2 = Destination(name="Hampi", state="Karnataka", category="Heritage", description="Ruins")
+        db.session.add_all([d1, d2])
+        db.session.commit()
+
+    res = client.get('/destinations/category/Heritage')
+    assert res.status_code == 200
+    assert b'Hampi' in res.data
+    assert b'Kovalam' not in res.data
+
+
+def test_destination_search_query(app, client):
+    with app.app_context():
+        d1 = Destination(name="Rishikesh", state="Uttarakhand", category="Nature", description="Yoga capital")
+        d2 = Destination(name="Puri", state="Odisha", category="Beach", description="Coastal town")
+        db.session.add_all([d1, d2])
+        db.session.commit()
+
+    res = client.get('/destinations/?q=Yoga')
+    assert res.status_code == 200
+    assert b'Rishikesh' in res.data
+    assert b'Puri' not in res.data
