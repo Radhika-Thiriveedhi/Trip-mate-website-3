@@ -78,3 +78,19 @@ def test_hotel_partner_create_property_and_room(app, client):
 
     res_room = client.post('/hotels/rooms/create', data={'hotel_id': hid, 'room_name': 'Ocean Suite', 'price_per_night': 4500, 'capacity': 2, 'total_rooms': 5}, follow_redirects=True)
     assert b'Ocean Suite' in res_room.data
+
+
+def test_public_hotels_filter(app, client):
+    with app.app_context():
+        p = User(name="PubHot", email="pubhot@test.com", role="hotel")
+        p.set_password("pass")
+        db.session.add(p)
+        db.session.commit()
+        h1 = Hotel(partner_id=p.id, name="Goa Stay", address="Beach", city="Goa", state="Goa", status="active")
+        h2 = Hotel(partner_id=p.id, name="Jaipur Fort Stay", address="Old City", city="Jaipur", state="Rajasthan", status="active")
+        db.session.add_all([h1, h2])
+        db.session.commit()
+
+    res = client.get('/hotels/?city=Goa')
+    assert b'Goa Stay' in res.data
+    assert b'Jaipur Fort Stay' not in res.data
