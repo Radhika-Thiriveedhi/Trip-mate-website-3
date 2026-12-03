@@ -14,6 +14,12 @@
     </a>
   </div>
 
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <a href="{{ url_for('bookings.list_bookings') }}" class="btn btn-sm {% if not selected_status %}btn-tm-primary{% else %}btn-outline-secondary bg-white border-0{% endif %} rounded-pill px-3">All</a>
+    {% for st in ['Confirmed', 'Pending', 'Cancelled', 'Completed'] %}
+      <a href="{{ url_for('bookings.list_bookings', status=st) }}" class="btn btn-sm {% if selected_status == st %}btn-tm-primary{% else %}btn-outline-secondary bg-white border-0{% endif %} rounded-pill px-3">{{ st }}</a>
+    {% endfor %}
+  </div>
   {% if bookings %}
     <div class="table-responsive">
       <table class="table-tm">
