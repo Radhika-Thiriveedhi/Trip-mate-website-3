@@ -32,7 +32,7 @@
           <div class="row g-3 mb-3">
             <div class="col-md-6">
               <label class="form-label small fw-semibold">Start Date <span class="text-danger">*</span></label>
-              <input type="date" name="start_date" class="form-control" required>
+              <input type="date" name="start_date" class="form-control" min="{{ today_iso }}" required>
             </div>
             <div class="col-md-6">
               <label class="form-label small fw-semibold">End Date <span class="text-danger">*</span></label>
