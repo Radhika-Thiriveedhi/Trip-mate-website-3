@@ -60,3 +60,21 @@ def test_hotel_overlapping_room_availability(app):
         )
         assert res2 is None
         assert "available" in err2
+
+
+def test_hotel_partner_create_property_and_room(app, client):
+    with app.app_context():
+        partner = User(name="HotPart", email="hotpart@test.com", role="hotel", status="active")
+        partner.set_password("pass123")
+        db.session.add(partner)
+        db.session.commit()
+
+    client.post('/auth/login', data={'email': 'hotpart@test.com', 'password': 'pass123'})
+    res_prop = client.post('/hotels/properties/create', data={'name': 'Palm Haven', 'city': 'Goa', 'state': 'Goa', 'address': 'Baga'}, follow_redirects=True)
+    assert b'Palm Haven' in res_prop.data
+
+    with app.app_context():
+        hid = Hotel.query.filter_by(name='Palm Haven').first().id
+
+    res_room = client.post('/hotels/rooms/create', data={'hotel_id': hid, 'room_name': 'Ocean Suite', 'price_per_night': 4500, 'capacity': 2, 'total_rooms': 5}, follow_redirects=True)
+    assert b'Ocean Suite' in res_room.data
