@@ -10,9 +10,14 @@
       <h2 class="fw-bold mb-0">Trip Budget & Expenses</h2>
     </div>
     {% if selected_trip %}
+      <div class="d-flex gap-2">
+      <a href="{{ url_for('budget.download_expense_pdf', trip_id=selected_trip.id) }}" class="btn btn-tm-outline btn-tm-sm">
+        <i class="bi bi-file-earmark-pdf me-1"></i> Export PDF
+      </a>
       <a href="{{ url_for('budget.add_expense', trip_id=selected_trip.id) }}" class="btn btn-tm-primary btn-tm-sm">
         <i class="bi bi-plus-lg me-1"></i> Add Expense
       </a>
+      </div>
     {% endif %}
   </div>
 
