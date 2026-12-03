@@ -128,3 +128,20 @@ def test_http_activity_add_delete_and_trip_delete(app, client):
 
     res_del_trip = client.post(f'/itinerary/{tid}/delete', follow_redirects=True)
     assert b'deleted' in res_del_trip.data
+
+
+def test_itinerary_summary_json_endpoint(app):
+    client = app.test_client()
+    with app.app_context():
+        u = User(name="SumItin", email="sumitin@example.com", role="traveler", status="active")
+        u.set_password("pass123")
+        db.session.add(u)
+        db.session.commit()
+        t, _ = ItineraryService.create_trip(u.id, "Summary Trip", None, date.today() + timedelta(days=2), date.today() + timedelta(days=4))
+        ItineraryService.add_activity(t.id, 1, "Beach Walk")
+        tid = t.id
+
+    client.post('/auth/login', data={'email': 'sumitin@example.com', 'password': 'pass123'})
+    res = client.get(f'/itinerary/{tid}/summary')
+    assert res.status_code == 200
+    assert res.get_json()['duration_days'] == 3
