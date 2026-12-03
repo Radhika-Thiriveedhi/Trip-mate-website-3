@@ -531,7 +531,7 @@ def seed_database():
         db.session.add(notif1)
 
         db.session.commit()
-        print("Database successfully seeded with realistic TripMate platform records!")
+        print("Database successfully seeded with realistic TripMate platform records (6 destinations, 5 packages, 3 hotels, 4 transit options)!")
 
 
 if __name__ == '__main__':
