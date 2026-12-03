@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, date
 from flask import Blueprint, render_template, request, redirect, url_for, flash
 from flask_login import login_required, current_user
 from app.extensions import db
@@ -54,6 +54,10 @@ def booking(transport_id):
             travel_date = datetime.strptime(travel_date_str, '%Y-%m-%d').date()
         except (ValueError, TypeError):
             flash('Please select a valid future travel date.', 'danger')
+            return render_template('transportation/booking.html', option=option)
+
+        if travel_date < date.today():
+            flash('Travel date cannot be in the past.', 'danger')
             return render_template('transportation/booking.html', option=option)
 
         if option.remaining_seats < passengers:
