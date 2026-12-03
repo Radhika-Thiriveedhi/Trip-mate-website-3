@@ -28,7 +28,10 @@ def add_review():
     hotels = Hotel.query.filter_by(status='active').all()
 
     if request.method == 'POST':
-        rating = int(request.form.get('rating', 5))
+        try:
+            rating = int(request.form.get('rating', 5))
+        except (ValueError, TypeError):
+            rating = 5
         comment = request.form.get('comment', '').strip()
         p_id = request.form.get('package_id')
         d_id = request.form.get('destination_id')
