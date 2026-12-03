@@ -49,3 +49,39 @@ def test_itinerary_creation_and_activity_tracking(app):
         assert success is True
         assert state is True
         assert trip.completion_percentage == 50
+
+
+def test_past_start_date_rejected(app):
+    with app.app_context():
+        traveler = User(name="PastTrav", email="past@test.com", role="traveler")
+        traveler.set_password("pass")
+        db.session.add(traveler)
+        db.session.commit()
+
+        trip, err = ItineraryService.create_trip(
+            traveler_id=traveler.id,
+            title="Past Trip",
+            destination_id=None,
+            start_date=date.today() - timedelta(days=2),
+            end_date=date.today() + timedelta(days=1)
+        )
+        assert trip is None
+        assert "past" in err.lower()
+
+
+def test_end_date_before_start_date_rejected(app):
+    with app.app_context():
+        traveler = User(name="InvTrav", email="inv@test.com", role="traveler")
+        traveler.set_password("pass")
+        db.session.add(traveler)
+        db.session.commit()
+
+        trip, err = ItineraryService.create_trip(
+            traveler_id=traveler.id,
+            title="Invalid Range",
+            destination_id=None,
+            start_date=date.today() + timedelta(days=5),
+            end_date=date.today() + timedelta(days=2)
+        )
+        assert trip is None
+        assert "earlier" in err.lower()
