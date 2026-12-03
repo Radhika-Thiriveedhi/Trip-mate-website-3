@@ -25,3 +25,12 @@ def test_helper_functions():
     assert truncate_text("Hello world", 5) == "He..."
     assert safe_int("42") == 42
     assert safe_int("abc", 0) == 0
+
+
+def test_public_pages_and_404(client):
+    assert client.get('/').status_code == 200
+    assert client.get('/about').status_code == 200
+    assert client.get('/contact').status_code == 200
+    res_404 = client.get('/nonexistent-route-xyz')
+    assert res_404.status_code == 404
+    assert b'404' in res_404.data
