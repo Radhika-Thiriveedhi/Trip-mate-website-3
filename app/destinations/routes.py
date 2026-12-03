@@ -57,6 +57,7 @@ def details(dest_id):
 @destinations_bp.route('/<int:dest_id>/favorite', methods=['POST'])
 @login_required
 def toggle_favorite(dest_id):
+    """Toggle a destination in the authenticated user's wishlist."""
     destination = db.get_or_404(Destination, dest_id)
     fav = Favorite.query.filter_by(traveler_id=current_user.id, destination_id=destination.id).first()
     if fav:
