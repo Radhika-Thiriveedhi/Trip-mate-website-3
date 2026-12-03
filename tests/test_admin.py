@@ -56,3 +56,36 @@ def test_admin_create_destination_and_analytics(app, client):
     assert b'Munnar' in res.data
     assert client.get('/admin/analytics').status_code == 200
     assert client.get('/admin/transportation').status_code == 200
+
+
+def test_admin_sub_consoles_render(app, client):
+    with app.app_context():
+        admin = User(name="AdmAll", email="admall@example.com", role="admin", status="active")
+        admin.set_password("pass123")
+        db.session.add(admin)
+        db.session.commit()
+
+    client.post('/auth/login', data={'email': 'admall@example.com', 'password': 'pass123'})
+    for path in ['/admin/dashboard', '/admin/users', '/admin/agents', '/admin/hotels', '/admin/destinations', '/admin/packages', '/admin/bookings', '/admin/reviews', '/admin/settings']:
+        assert client.get(path).status_code == 200
+
+
+def test_admin_create_transport_option(app, client):
+    with app.app_context():
+        admin = User(name="AdmTrans", email="admtrans@example.com", role="admin", status="active")
+        admin.set_password("pass123")
+        db.session.add(admin)
+        db.session.commit()
+
+    client.post('/auth/login', data={'email': 'admtrans@example.com', 'password': 'pass123'})
+    res = client.post('/admin/transportation', data={
+        'provider_name': 'Deccan Coach',
+        'type': 'Bus',
+        'source': 'Hyderabad',
+        'destination': 'Ooty',
+        'price': 1400,
+        'capacity': 35,
+        'schedule': 'Daily 09:00 PM',
+        'duration_estimate': '10 Hours'
+    }, follow_redirects=True)
+    assert b'Deccan Coach' in res.data
