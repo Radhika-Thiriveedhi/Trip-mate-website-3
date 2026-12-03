@@ -24,12 +24,13 @@ def create_app(config_name=None):
 
     @app.context_processor
     def inject_global_data():
+        from datetime import date
         from flask_login import current_user
         from app.models import Notification
         unread_count = 0
         if current_user.is_authenticated:
             unread_count = Notification.query.filter_by(user_id=current_user.id, is_read=False).count()
-        return dict(unread_notifications_count=unread_count)
+        return dict(unread_notifications_count=unread_count, today_iso=date.today().isoformat())
 
     # Register blueprints
     from app.public import public_bp

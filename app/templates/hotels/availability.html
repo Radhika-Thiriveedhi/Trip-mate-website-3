@@ -16,7 +16,7 @@
           <div class="row g-3 mb-3">
             <div class="col-md-6">
               <label class="form-label small fw-semibold">Check-In Date <span class="text-danger">*</span></label>
-              <input type="date" name="check_in" class="form-control" required id="checkInInput">
+              <input type="date" name="check_in" class="form-control" min="{{ today_iso }}" required id="checkInInput">
             </div>
             <div class="col-md-6">
               <label class="form-label small fw-semibold">Check-Out Date <span class="text-danger">*</span></label>
