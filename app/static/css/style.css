@@ -310,3 +310,16 @@ html {
   background-color: var(--tm-primary-light);
   color: var(--tm-primary-hover);
 }
+
+.alert-info {
+  background-color: var(--tm-secondary-light);
+  color: var(--tm-secondary-hover);
+  border-left: 4px solid var(--tm-secondary);
+}
+
+.text-primary {
+  color: var(--tm-primary) !important;
+}
+.bg-primary {
+  background-color: var(--tm-primary) !important;
+}
