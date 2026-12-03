@@ -14,6 +14,7 @@ agents_bp = Blueprint('agents', __name__, url_prefix='/agents')
 @login_required
 @agent_required
 def dashboard():
+    """Render travel agent overview dashboard with earnings metrics."""
     metrics = ReportService.get_agent_metrics(current_user.id)
     return render_template('agents/dashboard.html', metrics=metrics)
 
@@ -48,6 +49,10 @@ def create_package():
         img_file = request.files.get('image')
         if img_file and img_file.filename != '':
             image_url = save_uploaded_file(img_file, subfolder='packages')
+
+        if not title or price <= 0 or capacity <= 0:
+            flash('Title, positive price, and positive capacity are required.', 'danger')
+            return render_template('agents/create_package.html', destinations=destinations)
 
         pkg = TravelPackage(
             agent_id=current_user.id,
