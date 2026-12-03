@@ -43,3 +43,43 @@ def test_package_management(app, client):
     res = client.get('/packages/')
     assert res.status_code == 200
     assert b'Kerala 5-Day Retreat' in res.data
+
+
+def test_agent_create_package_route(app, client):
+    with app.app_context():
+        agent = User(name="Agent Two", email="agent2@test.com", role="agent", status="active")
+        agent.set_password("pass123")
+        dest = Destination(name="Manali", state="HP", category="Mountain", description="Snow")
+        db.session.add_all([agent, dest])
+        db.session.commit()
+        dest_id = dest.id
+
+    client.post('/auth/login', data={'email': 'agent2@test.com', 'password': 'pass123'})
+    res = client.post('/agents/packages/create', data={
+        'title': 'Manali Snow Escape',
+        'destination_id': dest_id,
+        'duration_days': 4,
+        'duration_nights': 3,
+        'price': 16000,
+        'capacity': 15,
+        'inclusions': 'Breakfast\nCab',
+        'exclusions': 'Flights'
+    }, follow_redirects=True)
+    assert res.status_code == 200
+    assert b'Manali Snow Escape' in res.data
+
+
+def test_inactive_package_hidden(app, client):
+    with app.app_context():
+        agent = User(name="Agent Three", email="agent3@test.com", role="agent")
+        agent.set_password("pass123")
+        dest = Destination(name="Goa", state="Goa", category="Beach", description="Sun")
+        db.session.add_all([agent, dest])
+        db.session.commit()
+
+        pkg = TravelPackage(agent_id=agent.id, destination_id=dest.id, title="Hidden Package", price=12000, capacity=5, remaining_capacity=5, is_active=False)
+        db.session.add(pkg)
+        db.session.commit()
+
+    res = client.get('/packages/')
+    assert b'Hidden Package' not in res.data
