@@ -10,7 +10,7 @@ def app():
     with app.app_context():
         db.create_all()
         for role in ['traveler', 'agent', 'hotel', 'admin']:
-            u = User(name=f'{role} User', email=f'{role}@rbac.test', role=role, status='active')
+            u = User(name=f'{role} User', email=f'{role}_rbac@example.com', role=role, status='active')
             u.set_password('pass123')
             db.session.add(u)
         db.session.commit()
@@ -25,7 +25,7 @@ def client(app):
 
 
 def test_traveler_cannot_access_partner_or_admin_dashboards(client):
-    client.post('/auth/login', data={'email': 'traveler@rbac.test', 'password': 'pass123'})
+    client.post('/auth/login', data={'email': 'traveler_rbac@example.com', 'password': 'pass123'})
     for protected in ['/admin/dashboard', '/agents/dashboard', '/hotels/dashboard']:
         res = client.get(protected, follow_redirects=False)
         assert res.status_code == 302
