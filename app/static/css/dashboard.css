@@ -222,3 +222,7 @@
 .timeline-item:hover .timeline-bullet {
   transform: scale(1.15);
 }
+
+.table-tm tbody tr {
+  transition: background-color 0.15s ease;
+}
