@@ -1,4 +1,5 @@
 from flask import Blueprint, render_template, redirect, url_for, flash, request, send_file
+from app.extensions import db
 from app.services.report_service import ReportService
 from flask_login import login_required, current_user
 from app.models import Booking
