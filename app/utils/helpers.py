@@ -37,3 +37,11 @@ def truncate_text(text, max_len=120):
         return ""
     text = str(text).strip()
     return text if len(text) <= max_len else text[:max_len - 3].rstrip() + "..."
+
+
+def safe_int(value, default=None):
+    """Safely converts query or form values to integer without raising."""
+    try:
+        return int(value)
+    except (ValueError, TypeError):
+        return default
