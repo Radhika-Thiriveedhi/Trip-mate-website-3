@@ -15,6 +15,9 @@ class BudgetService:
         except (ValueError, TypeError):
             return None, "Invalid expense amount."
 
+        if not description or not str(description).strip():
+            return None, "Expense description is required."
+
         expense = Expense(
             trip_id=trip_id,
             category=category if category in BudgetService.CATEGORIES else 'Other',
