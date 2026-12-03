@@ -58,6 +58,13 @@
             <input type="tel" name="phone" class="form-control" placeholder="+91 98765 43210">
           </div>
 
+          {% if form.errors %}
+            <div class="alert alert-danger small py-2">
+              {% for field, errs in form.errors.items() %}
+                <div><strong>{{ field|replace('_', ' ')|title }}:</strong> {{ errs|join(', ') }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
           <button type="submit" class="btn btn-tm-primary w-100 py-2">Create Account</button>
         </form>
 
