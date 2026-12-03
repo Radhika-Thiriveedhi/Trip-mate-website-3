@@ -4,6 +4,7 @@ from flask_login import login_required, current_user
 from app.extensions import db
 from app.models import TravelPackage, Destination, Review
 from app.services.booking_service import BookingService
+from app.utils.helpers import safe_int
 
 packages_bp = Blueprint('packages', __name__, url_prefix='/packages')
 
@@ -36,7 +37,7 @@ def list_packages():
         'packages/list.html',
         packages=packages,
         destinations=destinations,
-        selected_destination=int(dest_id) if dest_id and dest_id.isdigit() else None,
+        selected_destination=safe_int(dest_id),
         search_query=search,
         max_price=max_price
     )
