@@ -163,3 +163,18 @@ def test_http_hotel_reservation_cancel(app, client):
     client.post('/auth/login', data={'email': 'hotcant@example.com', 'password': 'pass123'})
     res = client.post(f'/hotels/reservations/{rid}/cancel', data={'reason': 'Plans changed'}, follow_redirects=True)
     assert b'cancelled' in res.data.lower()
+
+
+def test_hotels_api_list(app, client):
+    with app.app_context():
+        p = User(name="ApiHotP", email="apihotp@example.com", role="hotel")
+        p.set_password("pass")
+        db.session.add(p)
+        db.session.commit()
+        db.session.add(Hotel(partner_id=p.id, name="API Resort", address="Coast", city="Goa", state="Goa", status="active"))
+        db.session.commit()
+
+    res = client.get('/hotels/api/list')
+    assert res.status_code == 200
+    names = [h['name'] for h in res.get_json()]
+    assert 'API Resort' in names
