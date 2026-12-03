@@ -18,6 +18,12 @@
             <option value="{{ dest.id }}" {% if selected_destination == dest.id %}selected{% endif %}>{{ dest.name }}</option>
           {% endfor %}
         </select>
+        <select name="sort" class="form-select" onchange="this.form.submit()" style="max-width: 165px;">
+          <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Recommended</option>
+          <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+          <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+          <option value="duration" {% if sort_by == 'duration' %}selected{% endif %}>Shortest Duration</option>
+        </select>
         <button type="submit" class="btn btn-tm-primary px-3"><i class="bi bi-filter"></i></button>
       </form>
     </div>
