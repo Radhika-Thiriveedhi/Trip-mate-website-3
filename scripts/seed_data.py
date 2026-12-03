@@ -392,7 +392,19 @@ def seed_database():
             duration_estimate="1.5 Hours",
             vehicle_number="16301 Venad Express"
         )
-        db.session.add_all([trans_1, trans_2, trans_3])
+        trans_4 = TransportOption(
+            provider_name="Deccan Sky Airways",
+            type="Flight",
+            source="Hyderabad (HYD)",
+            destination="Goa (GOI)",
+            price=4200.0,
+            capacity=160,
+            remaining_seats=110,
+            schedule="Daily 11:20 AM",
+            duration_estimate="1 Hr 15 Mins",
+            vehicle_number="DS-402"
+        )
+        db.session.add_all([trans_1, trans_2, trans_3, trans_4])
         db.session.commit()
 
         print("Seeding Sample Traveler Trip & Day-wise Itinerary (Goa 3-Day Trip matching prompt)...")
@@ -519,7 +531,7 @@ def seed_database():
         db.session.add(notif1)
 
         db.session.commit()
-        print("Database successfully seeded with realistic TripMate platform records!")
+        print("Database successfully seeded with realistic TripMate platform records (6 destinations, 5 packages, 3 hotels, 4 transit options)!")
 
 
 if __name__ == '__main__':
