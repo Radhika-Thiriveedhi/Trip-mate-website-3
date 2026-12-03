@@ -46,6 +46,7 @@ def expenses(trip_id):
 @budget_bp.route('/trips/<int:trip_id>/expenses/add', methods=['GET', 'POST'])
 @login_required
 def add_expense(trip_id):
+    """Log a line-item expense under a traveler trip."""
     trip = Trip.query.filter_by(id=trip_id, traveler_id=current_user.id).first_or_404()
 
     if request.method == 'POST':
