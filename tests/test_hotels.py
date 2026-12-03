@@ -141,3 +141,25 @@ def test_cancel_hotel_reservation_frees_room(app):
 
         res2, err2 = AvailabilityService.book_hotel_room(trav.id, room.id, d1, d2, 1)
         assert err2 is None and res2 is not None
+
+
+def test_http_hotel_reservation_cancel(app, client):
+    with app.app_context():
+        partner = User(name="HotCanP", email="hotcanp@example.com", role="hotel", status="active")
+        partner.set_password("pass123")
+        trav = User(name="HotCanT", email="hotcant@example.com", role="traveler", status="active")
+        trav.set_password("pass123")
+        db.session.add_all([partner, trav])
+        db.session.commit()
+        h = Hotel(partner_id=partner.id, name="Cancel Inn", address="Rd", city="Goa", state="Goa")
+        db.session.add(h)
+        db.session.commit()
+        r = RoomType(hotel_id=h.id, room_name="Suite", price_per_night=4000.0, capacity=2, total_rooms=2, available_rooms=2)
+        db.session.add(r)
+        db.session.commit()
+        resv, _ = AvailabilityService.book_hotel_room(trav.id, r.id, date.today() + timedelta(days=4), date.today() + timedelta(days=6), 1)
+        rid = resv.id
+
+    client.post('/auth/login', data={'email': 'hotcant@example.com', 'password': 'pass123'})
+    res = client.post(f'/hotels/reservations/{rid}/cancel', data={'reason': 'Plans changed'}, follow_redirects=True)
+    assert b'cancelled' in res.data.lower()
