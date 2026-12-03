@@ -1,0 +1,39 @@
+import pytest
+from app import create_app
+from app.extensions import db
+from app.models import User, Notification
+from app.services.notification_service import create_notification, get_unread_count
+
+
+@pytest.fixture
+def app():
+    app = create_app('testing')
+    with app.app_context():
+        db.create_all()
+        yield app
+        db.session.remove()
+        db.drop_all()
+
+
+@pytest.fixture
+def client(app):
+    return app.test_client()
+
+
+def test_notification_mark_single_read(app, client):
+    with app.app_context():
+        u = User(name="NotifUser", email="notif@test.com", role="traveler", status="active")
+        u.set_password("pass123")
+        db.session.add(u)
+        db.session.commit()
+        n = create_notification(u.id, "Trip Reminder", "Your trip starts tomorrow", link="/traveler/dashboard")
+        db.session.commit()
+        assert get_unread_count(u.id) == 1
+        nid = n.id
+        uid = u.id
+
+    client.post('/auth/login', data={'email': 'notif@test.com', 'password': 'pass123'})
+    res = client.get(f'/notifications/{nid}/read', follow_redirects=False)
+    assert res.status_code == 302
+    with app.app_context():
+        assert get_unread_count(uid) == 0
