@@ -34,3 +34,9 @@ def test_public_pages_and_404(client):
     res_404 = client.get('/nonexistent-route-xyz')
     assert res_404.status_code == 404
     assert b'404' in res_404.data
+
+
+def test_health_endpoint(client):
+    res = client.get('/health')
+    assert res.status_code == 200
+    assert res.get_json()['status'] == 'ok'
