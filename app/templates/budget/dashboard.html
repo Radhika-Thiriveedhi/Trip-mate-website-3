@@ -10,9 +10,14 @@
       <h2 class="fw-bold mb-0">Trip Budget & Expenses</h2>
     </div>
     {% if selected_trip %}
+      <div class="d-flex gap-2">
+      <a href="{{ url_for('budget.download_expense_pdf', trip_id=selected_trip.id) }}" class="btn btn-tm-outline btn-tm-sm">
+        <i class="bi bi-file-earmark-pdf me-1"></i> Export PDF
+      </a>
       <a href="{{ url_for('budget.add_expense', trip_id=selected_trip.id) }}" class="btn btn-tm-primary btn-tm-sm">
         <i class="bi bi-plus-lg me-1"></i> Add Expense
       </a>
+      </div>
     {% endif %}
   </div>
 
@@ -60,6 +65,12 @@
         </div>
       </div>
 
+      {% if budget_summary.is_over_budget %}
+        <div class="alert alert-warning border-0 shadow-sm mb-4">
+          <i class="bi bi-exclamation-triangle-fill me-2"></i>
+          <strong>Budget Exceeded:</strong> Your logged expenses exceed the estimated target of {{ budget_summary.estimated_budget|currency }}.
+        </div>
+      {% endif %}
       <!-- Expense Progress Bar -->
       <div class="card-tm p-4 mb-4">
         <div class="d-flex justify-content-between mb-2">
