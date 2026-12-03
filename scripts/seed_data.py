@@ -140,7 +140,19 @@ def seed_database():
             is_recommended=False
         )
 
-        db.session.add_all([dest_goa, dest_manali, dest_kerala, dest_jaipur, dest_ooty])
+        dest_hyderabad = Destination(
+            name="Hyderabad",
+            country="India",
+            state="Telangana",
+            category="City",
+            best_time_to_visit="October - February",
+            estimated_budget=14000.0,
+            image="https://images.unsplash.com/photo-1572445271230-a78b5944a659?w=1000&auto=format&fit=crop&q=80",
+            description="City of Pearls blending iconic Qutb Shahi heritage, Charminar markets, Golconda Fort, and modern tech hubs.",
+            is_popular=True,
+            is_recommended=True
+        )
+        db.session.add_all([dest_goa, dest_manali, dest_kerala, dest_jaipur, dest_ooty, dest_hyderabad])
         db.session.commit()
 
         # Destination places / attractions
@@ -153,6 +165,8 @@ def seed_database():
             DestinationPlace(destination_id=dest_kerala.id, place_name="Munnar Tea Estates", description="Lush rolling hills covered with century-old tea plantations.", timing="9:00 AM - 5:00 PM", entry_fee=100.0),
             DestinationPlace(destination_id=dest_jaipur.id, place_name="Amber Palace & Fort", description="Majestic hill fortress with ornate courtyards and Sheesh Mahal mirror work.", timing="8:00 AM - 5:30 PM", entry_fee=200.0),
             DestinationPlace(destination_id=dest_ooty.id, place_name="Nilgiri Mountain Railway", description="UNESCO heritage toy train winding through misty Nilgiri hills.", timing="Scheduled", entry_fee=250.0),
+            DestinationPlace(destination_id=dest_hyderabad.id, place_name="Charminar", description="Iconic 1591 arch monument in the heart of Old Hyderabad.", timing="9:30 AM - 5:30 PM", entry_fee=25.0),
+            DestinationPlace(destination_id=dest_hyderabad.id, place_name="Golconda Fort", description="Ancient diamond capital citadel with panoramic city views.", timing="9:00 AM - 5:30 PM", entry_fee=25.0),
         ]
         db.session.add_all(places)
         db.session.commit()
