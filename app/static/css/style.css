@@ -316,3 +316,10 @@ html {
   color: var(--tm-secondary-hover);
   border-left: 4px solid var(--tm-secondary);
 }
+
+.text-primary {
+  color: var(--tm-primary) !important;
+}
+.bg-primary {
+  background-color: var(--tm-primary) !important;
+}
