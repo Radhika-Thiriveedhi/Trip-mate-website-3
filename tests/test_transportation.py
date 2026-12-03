@@ -66,3 +66,15 @@ def test_transportation_past_date_rejected(app, client):
     past_date = (date.today() - timedelta(days=1)).strftime('%Y-%m-%d')
     res = client.post(f'/transportation/{tid}/book', data={'travel_date': past_date, 'passengers': 1}, follow_redirects=True)
     assert b'cannot be in the past' in res.data
+
+
+def test_transportation_api_list(app, client):
+    with app.app_context():
+        db.session.add(TransportOption(provider_name="API Bus", type="Bus", source="Hyderabad", destination="Goa", price=1600, capacity=30, remaining_seats=25))
+        db.session.commit()
+
+    res = client.get('/transportation/api/list')
+    assert res.status_code == 200
+    data = res.get_json()
+    assert len(data) == 1
+    assert data[0]['provider_name'] == 'API Bus'
