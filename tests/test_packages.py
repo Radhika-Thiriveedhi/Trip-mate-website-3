@@ -125,3 +125,20 @@ def test_package_details_renders_inclusions(app, client):
     assert res.status_code == 200
     assert b'Ooty Tea Tour' in res.data
     assert b'Toy Train Tickets' in res.data
+
+
+def test_packages_api_list(app, client):
+    with app.app_context():
+        agent = User(name="ApiAg", email="apiag@test.com", role="agent")
+        agent.set_password("pass")
+        dest = Destination(name="Goa", state="Goa", category="Beach", description="Sun")
+        db.session.add_all([agent, dest])
+        db.session.commit()
+        db.session.add(TravelPackage(agent_id=agent.id, destination_id=dest.id, title="API Goa", price=12000, capacity=8, remaining_capacity=8))
+        db.session.commit()
+
+    res = client.get('/packages/api/list')
+    assert res.status_code == 200
+    data = res.get_json()
+    assert len(data) == 1
+    assert data[0]['title'] == 'API Goa'
