@@ -74,3 +74,7 @@
     border: 1px solid #CCC;
   }
 }
+
+@page {
+  margin: 1.5cm;
+}
