@@ -212,3 +212,18 @@ def edit_activity(item_id):
     db.session.commit()
     flash('Activity updated.', 'success')
     return redirect(url_for('itinerary.details', trip_id=item.trip_id))
+
+
+@itinerary_bp.route('/<int:trip_id>/status', methods=['POST'])
+@login_required
+def update_status(trip_id):
+    trip = db.get_or_404(Trip, trip_id)
+    if trip.traveler_id != current_user.id:
+        flash('Unauthorized.', 'danger')
+        return redirect(url_for('itinerary.list_trips'))
+    new_status = request.form.get('status')
+    if new_status in ['planned', 'ongoing', 'completed', 'cancelled']:
+        trip.status = new_status
+        db.session.commit()
+        flash(f'Trip status updated to {new_status}.', 'success')
+    return redirect(url_for('itinerary.details', trip_id=trip.id))
