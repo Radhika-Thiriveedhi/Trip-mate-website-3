@@ -337,3 +337,11 @@ html {
 .card-tm-static:hover {
   transform: none;
 }
+
+a.badge-tm {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+a.badge-tm:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--tm-shadow-sm);
+}
