@@ -142,6 +142,7 @@
             <span class="text-muted">Available Spots:</span>
             <strong class="text-success">{{ package.remaining_capacity }} of {{ package.capacity }} left</strong>
           </div>
+          <div class="progress my-2" style="height: 6px;"><div class="progress-bar" style="width: {{ package.occupancy_percent }}%; background-color: var(--tm-primary);"></div></div>
           <div class="d-flex justify-content-between small">
             <span class="text-muted">Confirmation:</span>
             <strong class="text-primary">Instant</strong>
