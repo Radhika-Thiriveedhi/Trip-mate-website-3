@@ -119,3 +119,28 @@ def test_http_empty_expense_description_rejected(app, client):
     client.post('/auth/login', data={'email': 'emptydescu@example.com', 'password': 'pass123'})
     res = client.post(f'/budget/trips/{tid}/expenses/add', data={'category': 'Food', 'amount': 500, 'description': '   '}, follow_redirects=True)
     assert b'description is required' in res.data
+
+
+def test_budget_api_trip_summary_and_isolation(app, client):
+    with app.app_context():
+        u1 = User(name="BudOwner", email="budowner@test.com", role="traveler", status="active")
+        u1.set_password("pass123")
+        u2 = User(name="BudOther", email="budother@test.com", role="traveler", status="active")
+        u2.set_password("pass123")
+        db.session.add_all([u1, u2])
+        db.session.commit()
+        from app.services.itinerary_service import ItineraryService
+        trip, _ = ItineraryService.create_trip(u1.id, "Owned Trip", None, date.today(), date.today() + timedelta(days=2), 12000.0)
+        BudgetService.add_expense(trip.id, 'Food', 2500.0, 'Meals', date.today())
+        tid = trip.id
+
+    client.post('/auth/login', data={'email': 'budowner@test.com', 'password': 'pass123'})
+    res = client.get(f'/budget/api/trips/{tid}/summary')
+    assert res.status_code == 200
+    payload = res.get_json()
+    assert payload['total_spent'] == 2500.0
+    assert payload['remaining_budget'] == 9500.0
+
+    client.get('/auth/logout')
+    client.post('/auth/login', data={'email': 'budother@test.com', 'password': 'pass123'})
+    assert client.get(f'/budget/api/trips/{tid}/summary').status_code == 404
