@@ -349,3 +349,12 @@ a.badge-tm:hover {
 .small, small {
   line-height: 1.45;
 }
+
+.btn:focus-visible {
+  outline: 2px solid var(--tm-primary);
+  outline-offset: 2px;
+}
+
+.badge-tm {
+  vertical-align: middle;
+}
