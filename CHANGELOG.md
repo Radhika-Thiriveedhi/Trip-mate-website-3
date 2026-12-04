@@ -10,3 +10,9 @@
 - Day-wise interactive itinerary planner and live category budget tracker.
 - ReportLab PDF generators for booking vouchers and trip expense reports.
 - Comprehensive pytest test suite across all modules.
+
+## [1.1.0] - 2026-12-04
+### Added
+- Authenticated JSON endpoints: `/notifications/api/unread-count`, `/budget/api/trips/<trip_id>/summary`, and public `/reviews/api/summary`.
+- Optional `?category=` filtering on `GET /destinations/api/list`.
+- Extended unit, filter, print stylesheet, and RBAC test suites across reviews, notifications, bookings, budget, destinations, and reports.

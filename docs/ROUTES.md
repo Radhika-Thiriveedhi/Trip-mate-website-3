@@ -22,3 +22,7 @@
 - `GET /transportation/api/list`
 - `GET /traveler/api/summary`
 - `GET /itinerary/<trip_id>/summary`
+- `GET /destinations/api/list?category=<name>`
+- `GET /notifications/api/unread-count`
+- `GET /reviews/api/summary`
+- `GET /budget/api/trips/<trip_id>/summary`
