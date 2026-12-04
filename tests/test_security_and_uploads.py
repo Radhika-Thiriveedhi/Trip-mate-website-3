@@ -49,3 +49,12 @@ def test_testing_config_session_cookies():
     assert app.config['TESTING'] is True
     assert app.config['SESSION_COOKIE_HTTPONLY'] is True
     assert app.config['SESSION_COOKIE_SAMESITE'] == 'Lax'
+
+
+def test_safe_float_and_currency_edge_cases():
+    from app.utils.helpers import format_currency, truncate_text, safe_float
+    assert safe_float('2450.50') == 2450.5
+    assert safe_float('bad-input', 10.0) == 10.0
+    assert safe_float(None) == 0.0
+    assert format_currency(0) == '₹0'
+    assert truncate_text('TripMate Explorer', 8) == 'TripM...'
