@@ -181,3 +181,55 @@ def test_agent_update_booking_status(app, client):
     client.post('/auth/login', data={'email': 'statag@example.com', 'password': 'pass123'})
     res = client.post(f'/agents/bookings/{bid}/update-status', data={'status': 'Completed'}, follow_redirects=True)
     assert b'updated to Completed' in res.data
+
+
+def test_bookings_status_query_filter(app, client):
+    with app.app_context():
+        ag = User(name="FiltAg", email="filtag@example.com", role="agent", status="active")
+        ag.set_password("pass123")
+        tr = User(name="FiltTr", email="filttr@example.com", role="traveler", status="active")
+        tr.set_password("pass123")
+        d = Destination(name="Kochi", state="Kerala", description="Harbor")
+        db.session.add_all([ag, tr, d])
+        db.session.commit()
+        p = TravelPackage(agent_id=ag.id, destination_id=d.id, title="Kochi Escape", price=9000.0, capacity=5, remaining_capacity=5)
+        db.session.add(p)
+        db.session.commit()
+        b, _ = BookingService.create_package_booking(tr.id, p.id, date.today() + timedelta(days=4), [{'name': 'FiltTr', 'age': 29}])
+        ref = b.booking_reference
+
+    client.post('/auth/login', data={'email': 'filttr@example.com', 'password': 'pass123'})
+    res_conf = client.get('/bookings/?status=Confirmed')
+    assert res_conf.status_code == 200
+    assert ref.encode() in res_conf.data
+    res_canc = client.get('/bookings/?status=Cancelled')
+    assert ref.encode() not in res_canc.data
+
+
+def test_booking_confirmation_and_other_traveler_isolation(app, client):
+    with app.app_context():
+        ag = User(name="IsoAg", email="isoag@example.com", role="agent", status="active")
+        ag.set_password("pass123")
+        t1 = User(name="IsoT1", email="isot1@example.com", role="traveler", status="active")
+        t1.set_password("pass123")
+        t2 = User(name="IsoT2", email="isot2@example.com", role="traveler", status="active")
+        t2.set_password("pass123")
+        d = Destination(name="Hampi", state="Karnataka", description="Temples")
+        db.session.add_all([ag, t1, t2, d])
+        db.session.commit()
+        p = TravelPackage(agent_id=ag.id, destination_id=d.id, title="Hampi Trail", price=8000.0, capacity=4, remaining_capacity=4)
+        db.session.add(p)
+        db.session.commit()
+        b, _ = BookingService.create_package_booking(t1.id, p.id, date.today() + timedelta(days=6), [{'name': 'IsoT1', 'age': 27}])
+        bid = b.id
+        ref = b.booking_reference
+
+    client.post('/auth/login', data={'email': 'isot1@example.com', 'password': 'pass123'})
+    res_ok = client.get(f'/bookings/{bid}/confirmation')
+    assert res_ok.status_code == 200
+    assert ref.encode() in res_ok.data
+
+    client.get('/auth/logout')
+    client.post('/auth/login', data={'email': 'isot2@example.com', 'password': 'pass123'})
+    res_blocked = client.get(f'/bookings/{bid}/confirmation', follow_redirects=False)
+    assert res_blocked.status_code == 302
