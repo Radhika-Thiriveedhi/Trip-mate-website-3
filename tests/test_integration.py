@@ -86,3 +86,45 @@ def test_end_to_end_travel_ecosystem_lifecycle():
         finally:
             db.session.remove()
             db.drop_all()
+
+
+def test_end_to_end_cancellations_restore_inventory():
+    app = create_app('testing')
+    with app.app_context():
+        db.create_all()
+        try:
+            agent = User(name='CanAgent', email='can_e2e_ag@test.com', role='agent', status='active')
+            agent.set_password('pass123')
+            hotelier = User(name='CanHot', email='can_e2e_hot@test.com', role='hotel', status='active')
+            hotelier.set_password('pass123')
+            traveler = User(name='CanTrav', email='can_e2e_tr@test.com', role='traveler', status='active')
+            traveler.set_password('pass123')
+            dest = Destination(name='Alleppey', state='Kerala', category='Nature', description='Backwaters')
+            db.session.add_all([agent, hotelier, traveler, dest])
+            db.session.commit()
+
+            pkg = TravelPackage(agent_id=agent.id, destination_id=dest.id, title='Houseboat Stay', price=8000.0, capacity=2, remaining_capacity=2)
+            hotel = Hotel(partner_id=hotelier.id, name='Lagoon Villa', address='Canal Rd', city='Alleppey', state='Kerala')
+            db.session.add_all([pkg, hotel])
+            db.session.commit()
+
+            room = RoomType(hotel_id=hotel.id, room_name='Deck Suite', price_per_night=3000.0, capacity=2, total_rooms=1, available_rooms=1)
+            db.session.add(room)
+            db.session.commit()
+
+            booking, _ = BookingService.create_package_booking(
+                traveler.id, pkg.id, date.today() + timedelta(days=7), [{'name': 'A', 'age': 26}, {'name': 'B', 'age': 27}]
+            )
+            assert pkg.remaining_capacity == 0
+            ok_b, _ = BookingService.cancel_booking(booking.id, traveler.id, 'Rescheduled')
+            assert ok_b is True and pkg.remaining_capacity == 2
+
+            cin = date.today() + timedelta(days=7)
+            cout = date.today() + timedelta(days=9)
+            res, _ = AvailabilityService.book_hotel_room(traveler.id, room.id, cin, cout, rooms_count=1)
+            assert AvailabilityService.is_room_available(room.id, cin, cout, 1)[0] is False
+            ok_h, _ = AvailabilityService.cancel_hotel_reservation(res.id, traveler.id, 'Plan changed')
+            assert ok_h is True and AvailabilityService.is_room_available(room.id, cin, cout, 1)[0] is True
+        finally:
+            db.session.remove()
+            db.drop_all()
