@@ -45,3 +45,11 @@ def safe_int(value, default=None):
         return int(value)
     except (ValueError, TypeError):
         return default
+
+
+def safe_float(value, default=0.0):
+    """Safely convert a form or query input to float without raising."""
+    try:
+        return float(value)
+    except (ValueError, TypeError):
+        return default
