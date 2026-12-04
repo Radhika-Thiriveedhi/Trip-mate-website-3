@@ -181,3 +181,26 @@ def test_agent_update_booking_status(app, client):
     client.post('/auth/login', data={'email': 'statag@example.com', 'password': 'pass123'})
     res = client.post(f'/agents/bookings/{bid}/update-status', data={'status': 'Completed'}, follow_redirects=True)
     assert b'updated to Completed' in res.data
+
+
+def test_bookings_status_query_filter(app, client):
+    with app.app_context():
+        ag = User(name="FiltAg", email="filtag@example.com", role="agent", status="active")
+        ag.set_password("pass123")
+        tr = User(name="FiltTr", email="filttr@example.com", role="traveler", status="active")
+        tr.set_password("pass123")
+        d = Destination(name="Kochi", state="Kerala", description="Harbor")
+        db.session.add_all([ag, tr, d])
+        db.session.commit()
+        p = TravelPackage(agent_id=ag.id, destination_id=d.id, title="Kochi Escape", price=9000.0, capacity=5, remaining_capacity=5)
+        db.session.add(p)
+        db.session.commit()
+        b, _ = BookingService.create_package_booking(tr.id, p.id, date.today() + timedelta(days=4), [{'name': 'FiltTr', 'age': 29}])
+        ref = b.booking_reference
+
+    client.post('/auth/login', data={'email': 'filttr@example.com', 'password': 'pass123'})
+    res_conf = client.get('/bookings/?status=Confirmed')
+    assert res_conf.status_code == 200
+    assert ref.encode() in res_conf.data
+    res_canc = client.get('/bookings/?status=Cancelled')
+    assert ref.encode() not in res_canc.data
