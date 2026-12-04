@@ -6,6 +6,7 @@ public_bp = Blueprint('public', __name__)
 
 @public_bp.route('/')
 def landing():
+    """Render public homepage with featured destinations, packages, hotels, and reviews."""
     featured_destinations = Destination.query.filter_by(is_popular=True).limit(6).all()
     if not featured_destinations:
         featured_destinations = Destination.query.limit(6).all()
