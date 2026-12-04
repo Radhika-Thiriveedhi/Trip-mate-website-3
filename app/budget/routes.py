@@ -1,5 +1,5 @@
 from datetime import datetime, date
-from flask import Blueprint, render_template, request, redirect, url_for, flash, send_file
+from flask import Blueprint, render_template, request, redirect, url_for, flash, send_file, jsonify
 from app.services.report_service import ReportService
 from flask_login import login_required, current_user
 from app.extensions import db
@@ -105,3 +105,19 @@ def download_expense_pdf(trip_id):
         as_attachment=True,
         download_name=f"trip_{trip.id}_expenses.pdf"
     )
+
+
+@budget_bp.route('/api/trips/<int:trip_id>/summary')
+@login_required
+def api_trip_budget_summary(trip_id):
+    """Return JSON budget breakdown for an owned traveler trip."""
+    trip = Trip.query.filter_by(id=trip_id, traveler_id=current_user.id).first_or_404()
+    summary = BudgetService.get_trip_budget_summary(trip.id)
+    return jsonify({
+        'trip_id': trip.id,
+        'title': trip.title,
+        'estimated_budget': summary['estimated_budget'],
+        'total_spent': summary['total_spent'],
+        'remaining_budget': summary['remaining_budget'],
+        'is_over_budget': summary['is_over_budget'],
+    })
