@@ -85,8 +85,12 @@ def by_category(category_name):
 
 @destinations_bp.route('/api/list')
 def api_list():
-    """Return active destinations as JSON."""
-    items = Destination.query.order_by(Destination.name).all()
+    """Return active destinations as JSON with optional category filter."""
+    category = request.args.get('category', '').strip()
+    query = Destination.query
+    if category and category.lower() != 'all':
+        query = query.filter(Destination.category.ilike(category))
+    items = query.order_by(Destination.name).all()
     return jsonify([{
         'id': d.id,
         'name': d.name,
