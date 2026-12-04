@@ -25,7 +25,7 @@ class BookingService:
         if package.remaining_capacity < count:
             return None, f"Insufficient spots. Only {package.remaining_capacity} spots remain for this package."
 
-        # Server-side pricing calculation
+        # Server-side pricing calculation guarantees totals match authoritative package price
         unit_price = package.price
         total_amount = unit_price * count
 
