@@ -151,3 +151,9 @@ pytest -v
 Test modules under `tests/` verify Authentication, RBAC, Destinations, Packages, Bookings & Cancellations, Itineraries, Hotel Overlap Availability, Transportation, Budgets & PDFs, Reviews, Notifications, Admin Governance, and Reports.
 - [Release Changelog (v1.0.0)](CHANGELOG.md)
 - [Project Contributors](CONTRIBUTORS.md)
+
+### Recent JSON APIs
+- `GET /notifications/api/unread-count` — Authenticated unread alerts count
+- `GET /reviews/api/summary` — Aggregate review count and average rating
+- `GET /budget/api/trips/<trip_id>/summary` — Owner-scoped trip budget summary
+- `GET /destinations/api/list?category=<name>` — Category-filtered destination feed
