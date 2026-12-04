@@ -58,3 +58,15 @@ def test_safe_float_and_currency_edge_cases():
     assert safe_float(None) == 0.0
     assert format_currency(0) == '₹0'
     assert truncate_text('TripMate Explorer', 8) == 'TripM...'
+
+
+def test_demo_login_invalid_role_redirects():
+    app = create_app('testing')
+    with app.app_context():
+        db.create_all()
+        client = app.test_client()
+        res = client.get('/auth/demo-login/unknown-role', follow_redirects=True)
+        assert res.status_code == 200
+        assert b'Invalid role specified' in res.data
+        db.session.remove()
+        db.drop_all()
