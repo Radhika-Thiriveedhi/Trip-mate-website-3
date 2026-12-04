@@ -52,3 +52,18 @@ def test_reports_dashboard_route(app):
     res = client.get('/reports/dashboard')
     assert res.status_code == 200
     assert b'Executive Platform Reports' in res.data
+
+
+def test_reports_dashboard_blocks_anonymous_and_traveler(app):
+    client = app.test_client()
+    assert client.get('/reports/dashboard', follow_redirects=False).status_code == 302
+
+    with app.app_context():
+        trav = User(name="NoRepTrav", email="noreptrav@test.com", role="traveler", status="active")
+        trav.set_password("pass123")
+        db.session.add(trav)
+        db.session.commit()
+
+    client.post('/auth/login', data={'email': 'noreptrav@test.com', 'password': 'pass123'})
+    res = client.get('/reports/dashboard', follow_redirects=False)
+    assert res.status_code in (302, 403)
