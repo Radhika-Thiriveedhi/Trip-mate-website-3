@@ -1,5 +1,10 @@
 # TripMate – Smart Travel Planning & Booking Platform
 
+[![Python](https://img.shields.io/badge/Python-3.11-D95D39.svg)](https://python.org)
+[![Flask](https://img.shields.io/badge/Flask-3.0-2A9D8F.svg)](https://flask.palletsprojects.com)
+[![Tests](https://img.shields.io/badge/Tests-90_Passing-2A9D8F.svg)](#-automated-test-coverage)
+[![CI](https://github.com/Radhika-Thiriveedhi/Trip-mate-website-3/actions/workflows/ci.yml/badge.svg)](https://github.com/Radhika-Thiriveedhi/Trip-mate-website-3/actions/workflows/ci.yml)
+
 > A full-stack, enterprise-grade travel management and booking platform built with Python, Flask, SQLAlchemy, SQLite, Bootstrap 5, and custom humanized styling.
 
 ---
@@ -119,7 +124,8 @@ http://127.0.0.1:5000
 
 ### 4. Run Automated Test Suite
 ```bash
-pytest -v
+python -m pytest -v
+python scripts/verify_platform.py
 ```
 
 ---
@@ -136,6 +142,9 @@ pytest -v
 - [System Architecture & ERD](docs/ARCHITECTURE.md)
 - [Routes & API Reference](docs/ROUTES.md)
 - [4-Role Workflows Guide](docs/WORKFLOWS.md)
+- [Developer Setup Guide](docs/DEVELOPER_GUIDE.md)
+- [JSON API Reference](docs/API_REFERENCE.md)
+- [Contributing Guidelines](CONTRIBUTING.md) • [Code of Conduct](CODE_OF_CONDUCT.md) • [Security Policy](SECURITY.md)
 
 ---
 
