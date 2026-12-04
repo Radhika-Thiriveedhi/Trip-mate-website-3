@@ -83,3 +83,22 @@ def test_invalid_rating_defaults_to_five(app, client):
     with app.app_context():
         rev = Review.query.filter_by(comment='Great service!').first()
         assert rev is not None and rev.rating == 5
+
+
+def test_reviews_api_summary_empty_and_populated(app, client):
+    empty_res = client.get('/reviews/api/summary')
+    assert empty_res.status_code == 200
+    assert empty_res.get_json() == {'total_reviews': 0, 'average_rating': 0.0}
+
+    with app.app_context():
+        u = User(name="SumRev", email="sumrev@test.com", role="traveler", status="active")
+        u.set_password("pass123")
+        db.session.add(u)
+        db.session.flush()
+        db.session.add(Review(traveler_id=u.id, rating=5, comment="Great!"))
+        db.session.add(Review(traveler_id=u.id, rating=4, comment="Nice!"))
+        db.session.commit()
+
+    res = client.get('/reviews/api/summary')
+    assert res.status_code == 200
+    assert res.get_json() == {'total_reviews': 2, 'average_rating': 4.5}

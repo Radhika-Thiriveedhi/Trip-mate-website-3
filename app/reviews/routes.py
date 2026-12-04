@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash
+from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify
 from flask_login import login_required, current_user
 from app.extensions import db
 from app.models import Review, Destination, TravelPackage, Hotel, Booking
@@ -68,3 +68,12 @@ def add_review():
         preselected_package=int(package_id) if package_id and package_id.isdigit() else None,
         preselected_hotel=int(hotel_id) if hotel_id and hotel_id.isdigit() else None
     )
+
+
+@reviews_bp.route('/api/summary')
+def api_summary():
+    """Return aggregate review count and average star rating across platform."""
+    all_reviews = Review.query.all()
+    total = len(all_reviews)
+    avg = round(sum(r.rating for r in all_reviews) / total, 2) if total else 0.0
+    return jsonify({'total_reviews': total, 'average_rating': avg})
