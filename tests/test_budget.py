@@ -144,3 +144,18 @@ def test_budget_api_trip_summary_and_isolation(app, client):
     client.get('/auth/logout')
     client.post('/auth/login', data={'email': 'budother@test.com', 'password': 'pass123'})
     assert client.get(f'/budget/api/trips/{tid}/summary').status_code == 404
+
+
+def test_budget_over_budget_flag_when_expenses_exceed_limit(app):
+    with app.app_context():
+        u = User(name='OverUser', email='overbud@test.com', role='traveler', status='active')
+        u.set_password('pass123')
+        db.session.add(u)
+        db.session.commit()
+        from app.services.itinerary_service import ItineraryService
+        trip, _ = ItineraryService.create_trip(u.id, 'Tight Budget', None, date.today(), date.today() + timedelta(days=1), 5000.0)
+        BudgetService.add_expense(trip.id, 'Hotel', 6500.0, 'Suite upgrade', date.today())
+        summary = BudgetService.get_trip_budget_summary(trip.id)
+        assert summary['total_spent'] == 6500.0
+        assert summary['remaining_budget'] == 0.0
+        assert summary['is_over_budget'] is True

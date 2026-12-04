@@ -101,7 +101,7 @@ class AvailabilityService:
 
     @staticmethod
     def cancel_hotel_reservation(reservation_id, traveler_id, reason):
-        """Cancels a hotel reservation."""
+        """Cancel a traveler hotel reservation, approve 90% refund, and notify traveler."""
         res = db.session.get(HotelReservation, reservation_id)
         if not res or res.traveler_id != traveler_id:
             return False, "Reservation not found or unauthorized."
