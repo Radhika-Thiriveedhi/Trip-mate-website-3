@@ -139,3 +139,17 @@ def test_destinations_api_popular(app, client):
     names = [item['name'] for item in res.get_json()]
     assert 'GoaPop' in names
     assert 'QuietTown' not in names
+
+
+def test_destinations_api_list_category_filter(app, client):
+    with app.app_context():
+        db.session.add(Destination(name="Varkala", state="Kerala", category="Beach", description="Cliffs"))
+        db.session.add(Destination(name="Leh", state="Ladakh", category="Mountain", description="Passes"))
+        db.session.commit()
+
+    res_all = client.get('/destinations/api/list')
+    assert len(res_all.get_json()) == 2
+
+    res_beach = client.get('/destinations/api/list?category=Beach')
+    names = [item['name'] for item in res_beach.get_json()]
+    assert names == ['Varkala']
