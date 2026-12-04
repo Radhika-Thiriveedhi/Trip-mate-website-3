@@ -75,8 +75,15 @@ def create_app(config_name=None):
         db.session.rollback()
         return render_template('500.html'), 500
 
+    @app.after_request
+    def apply_security_headers(response):
+        response.headers.setdefault('X-Content-Type-Options', 'nosniff')
+        response.headers.setdefault('X-Frame-Options', 'SAMEORIGIN')
+        response.headers.setdefault('Referrer-Policy', 'strict-origin-when-cross-origin')
+        return response
+
     @app.errorhandler(403)
     def forbidden_error(error):
-        return render_template('404.html'), 403
+        return render_template('403.html'), 403
 
     return app
