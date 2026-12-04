@@ -358,3 +358,13 @@ a.badge-tm:hover {
 .badge-tm {
   vertical-align: middle;
 }
+
+@media print {
+  .navbar, .footer-tm, .btn, .demo-pill {
+    display: none !important;
+  }
+  body {
+    background: #FFFFFF;
+    color: #000000;
+  }
+}
