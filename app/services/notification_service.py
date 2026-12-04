@@ -3,7 +3,7 @@ from app.models import Notification
 
 
 def create_notification(user_id, title, message, category='info', link=None):
-    """Creates a notification record for a given user."""
+    """Stage a new unread notification entry for the target user inside the current session."""
     notif = Notification(
         user_id=user_id,
         title=title,
