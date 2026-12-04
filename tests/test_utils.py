@@ -82,3 +82,12 @@ def test_positive_number_and_future_date_validators():
     assert validate_future_date(future_str, "Trip Date")[0] is True
     assert validate_future_date(past_str, "Trip Date")[0] is False
     assert validate_future_date("bad-date", "Trip Date")[0] is False
+
+
+def test_public_pages_render_expected_copy(client):
+    home = client.get('/')
+    about = client.get('/about')
+    contact = client.get('/contact')
+    assert b'TripMate' in home.data
+    assert b'TripMate' in about.data
+    assert b'TripMate' in contact.data
