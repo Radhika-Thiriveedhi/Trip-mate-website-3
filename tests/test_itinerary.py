@@ -160,3 +160,20 @@ def test_http_empty_trip_title_rejected(app):
     e = (date.today() + timedelta(days=3)).strftime('%Y-%m-%d')
     res = client.post('/itinerary/create', data={'title': '   ', 'start_date': s, 'end_date': e}, follow_redirects=True)
     assert b'Trip title is required' in res.data
+
+
+def test_itinerary_activity_toggle_blocked_for_other_user(app):
+    with app.app_context():
+        owner = User(name='OwnerTrav', email='ownertrav@test.com', role='traveler', status='active')
+        owner.set_password('pass123')
+        other = User(name='Intruder', email='intruder@test.com', role='traveler', status='active')
+        other.set_password('pass123')
+        db.session.add_all([owner, other])
+        db.session.commit()
+
+        trip, _ = ItineraryService.create_trip(
+            owner.id, 'Owner Plan', None, date.today() + timedelta(days=2), date.today() + timedelta(days=4), 15000.0
+        )
+        act, _ = ItineraryService.add_activity(trip.id, 1, 'Museum Visit')
+        ok, _ = ItineraryService.toggle_activity(act.id, other.id)
+        assert ok is False
