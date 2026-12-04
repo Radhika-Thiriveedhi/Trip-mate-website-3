@@ -67,3 +67,18 @@ def test_date_and_reference_helpers():
     ref1 = generate_reference("PKG")
     ref2 = generate_reference("PKG")
     assert ref1.startswith("PKG-") and ref1 != ref2
+
+
+def test_positive_number_and_future_date_validators():
+    from datetime import date, timedelta
+    from app.utils.validators import validate_positive_number, validate_future_date
+    ok, err = validate_positive_number(150.5, "Budget")
+    assert ok is True and err is None
+    assert validate_positive_number(0, "Budget")[0] is False
+    assert validate_positive_number("abc", "Budget")[0] is False
+
+    future_str = (date.today() + timedelta(days=3)).strftime('%Y-%m-%d')
+    past_str = (date.today() - timedelta(days=1)).strftime('%Y-%m-%d')
+    assert validate_future_date(future_str, "Trip Date")[0] is True
+    assert validate_future_date(past_str, "Trip Date")[0] is False
+    assert validate_future_date("bad-date", "Trip Date")[0] is False
