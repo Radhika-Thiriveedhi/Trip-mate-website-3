@@ -56,3 +56,14 @@ def test_traveler_api_summary(app, client):
     data = res.get_json()
     assert data['trips'] == 0
     assert data['bookings'] == 0
+
+
+def test_date_and_reference_helpers():
+    from app.utils.helpers import format_date, generate_reference
+    assert format_date(None) == ""
+    assert format_date("2026-12-10") == "10 Dec 2026"
+    assert format_date("not-a-date") == "not-a-date"
+    assert truncate_text(None) == ""
+    ref1 = generate_reference("PKG")
+    ref2 = generate_reference("PKG")
+    assert ref1.startswith("PKG-") and ref1 != ref2
